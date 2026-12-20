@@ -68,4 +68,21 @@ ok("askquestion refuses without evidence", () => {
   assert.strictEqual(res.answered, false);
 });
 
+
+ok("importmarkdown dedupes within batch; rename/link actions", () => {
+  const store3 = { notes: [], reviewAttempts: [], useEvents: [] };
+  const c = createActions(store3);
+  const md = "---\ntitle: \"同名\"\n---\n甲\n\n<!-- note -->\n\n---\ntitle: \"同名\"\n---\n乙";
+  const res = c.importmarkdown({ markdown: md });
+  assert.strictEqual(res.added, 1);
+  assert.strictEqual(res.skipped, 1);
+  const n = c.addnote({ title: "源", body: "见[[同名]]" });
+  c.addlink({ id: n.id, target: "同名", type: "反驳" });
+  assert.strictEqual(n.links[0].type, "反驳");
+  c.renamenote({ id: store3.notes[0].id, title: "改名后" });
+  assert.ok(n.body.includes("[[改名后]]"));
+  assert.strictEqual(n.links[0].target, "改名后");
+  assert.ok(Array.isArray(c.suggestlinks({ id: n.id })));
+});
+
 console.log("\n" + passed + " tests passed");

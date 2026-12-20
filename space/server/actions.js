@@ -105,10 +105,31 @@ function createActions(store) {
     },
     importmarkdown(args = {}) {
       const notes = core.importMarkdown(args.markdown || "");
-      const existing = new Set(store.notes.map((n) => n.title));
-      const added = notes.filter((n) => !existing.has(n.title));
+      const seen = new Set(store.notes.map((n) => n.title));
+      const added = [];
+      notes.forEach((n) => {
+        if (seen.has(n.title)) return; // incl. duplicates within batch
+        seen.add(n.title); added.push(n);
+      });
       added.forEach((n) => store.notes.push(n));
       return { added: added.length, skipped: notes.length - added.length };
+    },
+    renamenote(args = {}) {
+      return core.renameNote(store.notes, args.id, args.title);
+    },
+    addlink(args = {}) {
+      const n = mustFind(args.id);
+      core.addTypedLink(n, args.target, args.type);
+      return n;
+    },
+    dismisslink(args = {}) {
+      const n = mustFind(args.id);
+      core.dismissSuggestion(n, args.target);
+      return n;
+    },
+    suggestlinks(args = {}) {
+      const n = mustFind(args.id);
+      return core.suggestLinks(n, store.notes, args.limit);
     },
     exportmarkdown() {
       return { markdown: core.exportMarkdown(store.notes) };

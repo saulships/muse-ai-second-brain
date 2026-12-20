@@ -41,6 +41,8 @@ See `space/server/schema.sql`. Three tables:
 | lastCheckedAt | ISO datetime \| null | stale check (>30d) |
 | nextReviewAt | ISO datetime | default createdAt + 1d |
 | reviewCount / lapses | int | lapses = "again" grades |
+| links | `[{target, type}]` | typed links: 相关/支持/反驳/替代 |
+| dismissedLinks | string[] | rejected AI suggestions, never re-shown |
 
 ### review_attempts
 `id, noteId, grade (again|hard|easy), reviewedAt`
@@ -60,7 +62,7 @@ See `space/server/schema.sql`. Three tables:
 | `listnotes` | `{query?, topic?, tag?, favorite?, status?}` | notes with `_reasons` |
 | `searchnotes` | same as listnotes | `[{note, score, reasons}]` |
 | `suggestcapture` | `{text}` | `{title, topic, tags, links, body}` — suggestion only, never writes |
-| `askquestion` | `{question}` | `{answered, answer, citations:[{index, noteId, title, source, excerpt}]}`; `answered:false` when no evidence |
+| `askquestion` | `{question}` | `{answered, status: evidence\|related\|none, answer, citations:[{index, noteId, title, source, excerpt, start, end}], related}`; `answered:true` only for verbatim paragraph evidence; demo notes never cited |
 | `reviewqueue` | `{}` | `{due, dueCount, mistakes}` |
 | `gradereview` | `{id, grade}` | note rescheduled: again +1d, hard +3d, easy +7d (easy +14d after 3 reviews); records attempt |
 | `markchecked` | `{id}` | note with lastCheckedAt=now |
@@ -70,13 +72,26 @@ See `space/server/schema.sql`. Three tables:
 | `importmarkdown` | `{markdown}` | `{added, skipped}` — dedupes by title |
 | `exportmarkdown` | `{}` | `{markdown}` — frontmatter + body, wikilinks preserved |
 | `exportjson` | `{}` | `{json}` — `{version:1, notes}` |
-| `stats` | `{}` | `{total, demo, inbox, trash, due, stale, reuse7d, reuseTotal}` — real counts only |
+| `stats` | `{}` | `{total, demo, inbox, trash, due, stale, reuse7d, reuseTotal}` — personal counts only; demo counted separately; reuse7d deduped by note |
+| `renamenote` | `{id, title}` | `{note, updated}` — rewrites `[[old]]`, `[[old\|alias]]` and typed-link targets everywhere |
+| `addlink` | `{id, target, type}` | note — type ∈ 相关/支持/反驳/替代 |
+| `dismisslink` | `{id, target}` | note — suggestion never reappears |
+| `suggestlinks` | `{id, limit?}` | `[{noteId, title, score, reasons}]` — local similarity, max 5, suggestion only, never writes |
 
 Search semantics: symptom query with alias expansion (e.g. 睡不着 →
 失眠/睡眠; extend the alias table per owner during seeding), weighted
 title > tags > topic > body, every hit explains why it matched.
-QA semantics: local retrieval only; numbered verbatim excerpts with
-sources; explicit refusal without evidence; never fabricate.
+QA semantics: local retrieval only; paragraph-level verbatim excerpts
+(sentence + following reason sentence) with source and body offsets;
+three states — evidence / related-only / none; related material is
+never presented as an answer; missing source shows 未记录来源, never
+the title; demo notes are excluded from ask/stats/review/export.
+Link semantics: `[[wikilinks]]` are clickable and autocomplete on
+`[[` while capturing; rename propagates to all references. AI
+association suggestions are local text similarity with explicit
+reasons (shared tags/topic/keywords), max 5, confirm/ignore/later;
+confirming adds a typed link without editing the original body;
+dismissed pairs never reappear; when unsure, suggest nothing.
 
 ## 4. Pages
 
@@ -92,14 +107,17 @@ Five tabs: Today / Inbox / Notes / Review / Ask.
 - **Notes**: search pill, topic filter chips, export, trash entry;
   notes grouped by topic; rows show icon, two-line title, one-line
   subtitle (topic · tags · date), at most one hit-reason line.
-  Detail opens as a bottom sheet: body, source, wikilinks, backlinks,
+  Detail opens as a bottom sheet: body with clickable wikilinks,
+  source, typed links, clickable backlinks, AI association
+  suggestions (confirm with type / ignore / later), rename-with-sync,
   favorite / mark reused / delete / close. Trash view: restore or
-  purge per note.
+  purge per note (purge refuses non-trash).
 - **Review**: due count + mistake count; card shows question first,
   reveal button, then answer/body and three grade buttons
   (忘了 / 模糊 / 记住了).
-- **Ask**: question input; answer card with numbered excerpts and a
-  source line; refusal message when unanswered.
+- **Ask （查证）**: question input; evidence card with numbered
+  verbatim excerpts, source line and copy-with-source; related-only
+  and no-evidence states are explicit, never dressed as answers.
 
 ## 5. UI specification (muse-ai-ui)
 

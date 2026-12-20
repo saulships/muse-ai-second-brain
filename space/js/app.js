@@ -10,15 +10,24 @@
   var core = window.SecondBrainCore;
   var KEY = "muse-ai-second-brain:v1";
 
+  var loadError = "";
   var store = load();
   function load() {
-    try {
-      var raw = localStorage.getItem(KEY);
-      if (raw) return JSON.parse(raw);
-    } catch (e) { /* fresh start */ }
+    var raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) { loadError = "本地存储不可用，数据可能无法保存。"; }
+    if (raw) {
+      try { return JSON.parse(raw); } catch (e) {
+        // Never silently overwrite unreadable data with an empty store.
+        try { localStorage.setItem(KEY + ":corrupt-backup", raw); } catch (e2) {}
+        loadError = "本地数据读取失败，原始数据已备份，未被覆盖。请导出恢复或清空后重试。";
+      }
+    }
     return { notes: [], reviewAttempts: [], useEvents: [] };
   }
-  function save() { localStorage.setItem(KEY, JSON.stringify(store)); }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(store)); }
+    catch (e) { loadError = "保存失败（存储空间不足？），当前内容尚未写入。"; render(); }
+  }
 
   // --- local adapter mirroring server action names ---
   var actions = {
@@ -32,7 +41,22 @@
     deletenote: function (a) { return actions.updatenote({ id: a.id, patch: { status: "trash" } }); },
     restorenote: function (a) { return actions.updatenote({ id: a.id, patch: { status: "active" } }); },
     purgenote: function (a) {
+      var n = store.notes.find(function (x) { return x.id === a.id; });
+      if (!n || n.status !== "trash") throw new Error("only trashed notes can be purged");
       store.notes = store.notes.filter(function (x) { return x.id !== a.id; }); save();
+    },
+    renamenote: function (a) { var r = core.renameNote(store.notes, a.id, a.title); save(); return r; },
+    addlink: function (a) {
+      var n = store.notes.find(function (x) { return x.id === a.id; });
+      core.addTypedLink(n, a.target, a.type); save(); return n;
+    },
+    dismisslink: function (a) {
+      var n = store.notes.find(function (x) { return x.id === a.id; });
+      core.dismissSuggestion(n, a.target); save(); return n;
+    },
+    suggestlinks: function (a) {
+      var n = store.notes.find(function (x) { return x.id === a.id; });
+      return core.suggestLinks(n, store.notes, a.limit);
     },
     suggestcapture: function (a) { return core.suggestCapture(a.text, store.notes); },
     askquestion: function (a) { return core.askQuestion(store.notes, a.question); },
@@ -62,9 +86,13 @@
     importmarkdown: function (a) {
       var notes = core.importMarkdown(a.markdown);
       var seen = {}; store.notes.forEach(function (n) { seen[n.title] = true; });
-      notes.filter(function (n) { return !seen[n.title]; })
-        .forEach(function (n) { store.notes.push(n); });
+      var added = 0;
+      notes.forEach(function (n) {
+        if (seen[n.title]) return;
+        seen[n.title] = true; store.notes.push(n); added++;
+      });
       save();
+      return { added: added, skipped: notes.length - added };
     }
   };
 
@@ -117,7 +145,7 @@
   }
 
   function noteRow(n, reasons) {
-    var sub = [n.topic, (n.tags || []).map(function (t) { return "#" + t; }).join(" "),
+    var sub = [n.isDemo ? "示例" : "", n.topic, (n.tags || []).map(function (t) { return "#" + t; }).join(" "),
       (n.createdAt || "").slice(0, 10)].filter(Boolean).join(" · ");
     return '<button class="sb-row" data-open="' + n.id + '">' +
       '<span class="sb-row-icon">' + ICONS.note + "</span><span>" +
@@ -141,21 +169,23 @@
       '<label class="sb-search">' + ICONS.search +
       '<input id="q" type="search" placeholder="按症状搜：睡不着、记不住…" value="' + esc(state.query) + '"></label>' +
       '<p class="sb-summary">待复习 ' + s.due + " · 收件箱 " + s.inbox +
-      " · 待核对 " + s.stale + " · 近7天复用 " + s.reuse7d + " · 共 " + s.total + " 张</p>" +
+      " · 待核对 " + s.stale + " · 近7天复用 " + s.reuse7d + " · 共 " + s.total + " 张" +
+      (s.demo ? "（示例 " + s.demo + " 张不计入）" : "") + "</p>" +
       '<div class="sb-row-actions">' +
       '<button class="sb-btn sb-btn-primary" id="btn-capture">快速捕获</button>' +
       (s.total === 0 ? '<button class="sb-btn" id="btn-demo">导入示例</button>' : "") +
       (s.demo > 0 ? '<button class="sb-btn" id="btn-clear-demo">清空示例</button>' : "") +
       "</div>" +
       (recent.length
-        ? '<div class="sb-group">最近笔记</div>' + recent.map(function (r) { return noteRow(r.note, r.reasons); }).join("")
+        ? '<div class="sb-group">最近保存</div>' + recent.map(function (r) { return noteRow(r.note, r.reasons); }).join("")
         : '<div class="sb-empty">还是空的。捕获第一条，或导入示例看看效果。</div>');
     var q = document.getElementById("q");
     q.addEventListener("input", function () {
       state.query = q.value;
       var hits = actions.listnotes({ query: state.query });
+      if (!state.query) hits = hits.slice(0, 8);
       var list = view.querySelector(".sb-group");
-      if (list) list.textContent = state.query ? "搜索结果" : "最近笔记";
+      if (list) list.textContent = state.query ? "搜索结果" : "最近保存";
       view.querySelectorAll(".sb-row").forEach(function (el) { el.remove(); });
       var empty = view.querySelector(".sb-empty"); if (empty) empty.remove();
       view.insertAdjacentHTML("beforeend", hits.length
@@ -181,11 +211,35 @@
     var inbox = store.notes.filter(function (n) { return n.status === "inbox"; });
     view.innerHTML =
       '<p class="sb-summary">粘贴任何材料，先看规则建议，确认后才入库。</p>' +
-      '<textarea class="sb-textarea" id="capture" placeholder="粘贴一段文字…"></textarea>' +
+      '<textarea class="sb-textarea" id="capture" placeholder="粘贴一段文字… 输入 [[ 可补全双链"></textarea>' +
+      '<div id="link-complete" class="sb-row-actions"></div>' +
       '<div class="sb-row-actions"><button class="sb-btn" id="btn-suggest">生成建议</button></div>' +
       '<div id="suggest"></div>' +
       (inbox.length ? '<div class="sb-group">待处理</div>' +
         inbox.map(function (n) { return noteRow(n); }).join("") : "");
+    var captureEl = document.getElementById("capture");
+    captureEl.addEventListener("input", function () {
+      var upto = captureEl.value.slice(0, captureEl.selectionStart);
+      var m = upto.match(/\[\[([^\]]*)$/);
+      var box = document.getElementById("link-complete");
+      if (!m) { box.innerHTML = ""; return; }
+      var titles = store.notes
+        .filter(function (x) { return x.status === "active" && !x.isDemo &&
+          x.title.toLowerCase().indexOf(m[1].toLowerCase()) >= 0; })
+        .slice(0, 5).map(function (x) { return x.title; });
+      box.innerHTML = titles.map(function (t) {
+        return '<button class="sb-btn" data-complete="' + esc(t) + '">' + esc(t) + "</button>";
+      }).join("");
+      box.querySelectorAll("[data-complete]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var t = b.getAttribute("data-complete");
+          var pos = captureEl.selectionStart;
+          captureEl.value = captureEl.value.slice(0, pos - m[1].length) + t +
+            "]]" + captureEl.value.slice(pos);
+          box.innerHTML = ""; captureEl.focus();
+        });
+      });
+    });
     document.getElementById("btn-suggest").addEventListener("click", function () {
       var text = document.getElementById("capture").value;
       var s = actions.suggestcapture({ text: text });
@@ -345,37 +399,86 @@
 
   function renderAsk() {
     view.innerHTML =
-      '<p class="sb-summary">只根据知识库里的原文回答，并标注出处；没有依据就明说。</p>' +
+      '<p class="sb-summary">查证：只引用知识库原文段落并标注出处；只有相关资料时不会硬凑答案。</p>' +
       '<label class="sb-search">' + ICONS.search +
-      '<input id="ask-q" type="search" placeholder="问一个问题…"></label>' +
-      '<div class="sb-row-actions"><button class="sb-btn sb-btn-primary" id="btn-ask">提问</button></div>' +
+      '<input id="ask-q" type="search" placeholder="上次为什么这么定？"></label>' +
+      '<div class="sb-row-actions"><button class="sb-btn sb-btn-primary" id="btn-ask">查证</button></div>' +
       '<div id="ask-result"></div>';
     document.getElementById("btn-ask").addEventListener("click", function () {
       var res = actions.askquestion({ question: document.getElementById("ask-q").value });
-      document.getElementById("ask-result").innerHTML =
-        '<div class="sb-card"><div class="sb-body">' + esc(res.answer) + "</div>" +
-        (res.citations.length
-          ? '<p class="sb-meta">出处：' + res.citations.map(function (c) {
-              return "[" + c.index + "] " + esc(c.title) + "（" + esc(c.source) + "）";
-            }).join("；") + "</p>" : "") + "</div>";
+      var html = '<div class="sb-card"><div class="sb-body">' + esc(res.answer) + "</div>";
+      if (res.citations.length) {
+        html += '<p class="sb-meta">出处：' + res.citations.map(function (c) {
+          return "[" + c.index + "] " + esc(c.title) + "（" + esc(c.source) + "）";
+        }).join("；") + '</p><div class="sb-row-actions">' +
+          '<button class="sb-btn" id="btn-copy">复制并带出处</button></div>';
+      }
+      if (res.related && res.related.length) {
+        html += '<p class="sb-meta">相关资料：' + res.related.map(function (r) {
+          return esc(r.title) + "（" + esc(r.source) + "）";
+        }).join("；") + "</p>";
+      }
+      document.getElementById("ask-result").innerHTML = html + "</div>";
+      var copyBtn = document.getElementById("btn-copy");
+      if (copyBtn) copyBtn.addEventListener("click", function () {
+        var text = res.citations.map(function (c) {
+          return c.excerpt + "\n——《" + c.title + "》（" + c.source + "）";
+        }).join("\n\n");
+        if (navigator.clipboard) navigator.clipboard.writeText(text)
+          .then(function () { copyBtn.textContent = "已复制"; });
+      });
     });
+  }
+
+  function bodyWithLinks(body) {
+    return esc(body).replace(/\[\[([^\]|]+)(\|[^\]]*)?\]\]/g,
+      function (m, title, alias) {
+        var label = alias ? alias.slice(1) : title;
+        return '<button class="sb-wikilink" data-link-title="' +
+          esc(title.trim()) + '">' + esc(label) + "</button>";
+      });
   }
 
   function openNote(id) {
     var n = store.notes.find(function (x) { return x.id === id; });
     if (!n) return;
-    var links = core.extractLinks(n.body);
     var backs = core.backlinks(store.notes, n.title);
+    var typed = core.typedLinks(n);
+    var suggestions = n.isDemo ? [] : actions.suggestlinks({ id: n.id });
     var root = document.getElementById("sheet-root");
     root.innerHTML =
       '<div class="sb-sheet-backdrop" id="backdrop"><div class="sb-sheet" role="dialog" aria-modal="true" aria-label="笔记详情">' +
       '<div class="sb-handle"></div>' +
       '<h2 class="sb-row-title" style="font-size:20px;line-height:26px">' + esc(n.title) + "</h2>" +
       '<p class="sb-meta">' + esc(n.topic) + " · " + esc((n.tags || []).join(" ")) +
-      (n.source ? " · 来源：" + esc(n.source) : "") + "</p>" +
-      '<div class="sb-body">' + esc(n.body) + "</div>" +
-      (links.length ? '<p class="sb-meta">双链：' + esc(links.join("、")) + "</p>" : "") +
-      (backs.length ? '<p class="sb-meta">反链：' + esc(backs.map(function (b) { return b.title; }).join("、")) + "</p>" : "") +
+      (n.source ? " · 来源：" + esc(n.source) : " · 未记录来源") + "</p>" +
+      '<div class="sb-body">' + bodyWithLinks(n.body) + "</div>" +
+      (typed.length ? '<p class="sb-meta">类型关联：' + typed.map(function (l) {
+        return esc(l.type) + ' <button class="sb-wikilink" data-link-title="' +
+          esc(l.target) + '">' + esc(l.target) + "</button>";
+      }).join("；") + "</p>" : "") +
+      (backs.length ? '<p class="sb-meta">反链：' + backs.map(function (b) {
+        return '<button class="sb-wikilink" data-open-id="' + b.id + '">' +
+          esc(b.title) + "</button>";
+      }).join("、") + "</p>" : "") +
+      (suggestions.length
+        ? '<div class="sb-group">AI 关联建议</div>' + suggestions.map(function (sg) {
+            return '<div class="sb-card"><div class="sb-row-title">' + esc(sg.title) +
+              '</div><p class="sb-meta">' + esc(sg.reasons.join("；")) + "</p>" +
+              '<div class="sb-row-actions">' +
+              '<select class="sb-input" data-sg-type="' + esc(sg.title) + '">' +
+              core.LINK_TYPES.map(function (t) {
+                return '<option value="' + t + '">' + t + "</option>";
+              }).join("") + "</select>" +
+              '<button class="sb-btn sb-btn-primary" data-sg-confirm="' + esc(sg.title) + '">确认关联</button>' +
+              '<button class="sb-btn" data-sg-dismiss="' + esc(sg.title) + '">忽略</button>' +
+              '<button class="sb-btn" data-sg-later="' + esc(sg.title) + '">稍后</button>' +
+              "</div></div>";
+          }).join("")
+        : "") +
+      '<div class="sb-row-actions">' +
+      '<input class="sb-input" id="sh-rename" value="' + esc(n.title) + '" aria-label="新标题">' +
+      '<button class="sb-btn" id="sh-rename-btn">改名同步</button></div>' +
       '<div class="sb-row-actions">' +
       '<button class="sb-btn" id="sh-fav">' + (n.favorite ? "取消收藏" : "收藏") + "</button>" +
       '<button class="sb-btn" id="sh-reused">标记复用</button>' +
@@ -389,6 +492,40 @@
       if (e.target.id === "backdrop") close();
     });
     document.getElementById("sh-close").addEventListener("click", close);
+    root.querySelectorAll("[data-link-title]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var t = store.notes.find(function (x) {
+          return x.title === b.getAttribute("data-link-title") && x.status !== "trash";
+        });
+        if (t) openNote(t.id);
+      });
+    });
+    root.querySelectorAll("[data-open-id]").forEach(function (b) {
+      b.addEventListener("click", function () { openNote(b.getAttribute("data-open-id")); });
+    });
+    root.querySelectorAll("[data-sg-confirm]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var title = b.getAttribute("data-sg-confirm");
+        var sel = root.querySelector('[data-sg-type="' + title + '"]');
+        actions.addlink({ id: n.id, target: title, type: sel ? sel.value : "相关" });
+        openNote(n.id);
+      });
+    });
+    root.querySelectorAll("[data-sg-dismiss]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        actions.dismisslink({ id: n.id, target: b.getAttribute("data-sg-dismiss") });
+        openNote(n.id);
+      });
+    });
+    root.querySelectorAll("[data-sg-later]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        b.closest(".sb-card").remove(); // snooze this session only
+      });
+    });
+    document.getElementById("sh-rename-btn").addEventListener("click", function () {
+      actions.renamenote({ id: n.id, title: document.getElementById("sh-rename").value });
+      openNote(n.id); render();
+    });
     document.getElementById("sh-fav").addEventListener("click", function () {
       actions.updatenote({ id: n.id, patch: { favorite: !n.favorite } }); close(); render();
     });
@@ -402,6 +539,14 @@
 
   function render() {
     renderNav();
+    if (loadError) {
+      view.innerHTML = '<div class="sb-card">' + esc(loadError) + "</div>";
+      var banner = view.innerHTML;
+      ({ today: renderToday, inbox: renderInbox, notes: renderNotes,
+         review: renderReview, ask: renderAsk })[state.tab]();
+      view.insertAdjacentHTML("afterbegin", banner);
+      return;
+    }
     ({ today: renderToday, inbox: renderInbox, notes: renderNotes,
        review: renderReview, ask: renderAsk })[state.tab]();
   }

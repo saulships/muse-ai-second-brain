@@ -93,4 +93,60 @@ ok("stats are real counts", () => {
   assert.strictEqual(s.trash, 0);
 });
 
+
+ok("ask returns paragraph evidence, related, or none", () => {
+  const kb = [
+    core.createNote({ title: "春季版范围评审", source: "4月8日项目会议纪要",
+      body: "其他议题。".repeat(40) + "\n本期暂缓离线同步。原因是多设备冲突还没有可靠的处理方案，先保证在线编辑稳定。下次评审再决定。" }, now),
+    core.createNote({ title: "离线同步调研", body: "收集了三家竞品的离线功能" }, now),
+    core.createNote({ title: "示例", isDemo: true, body: "本期暂缓离线同步。原因是示例。" }, now)
+  ];
+  const res = core.askQuestion(kb, "我们上次为什么没做离线同步？");
+  assert.strictEqual(res.status, "evidence");
+  assert.strictEqual(res.citations[0].title, "春季版范围评审");
+  assert.ok(res.citations[0].excerpt.includes("暂缓离线同步"));
+  assert.ok(kb[0].body.slice(res.citations[0].start, res.citations[0].end)
+    === res.citations[0].excerpt);
+  const rel = core.askQuestion([kb[1]], "我们上次为什么没做离线同步？");
+  assert.strictEqual(rel.status, "related");
+  assert.strictEqual(rel.answered, false);
+  assert.strictEqual(core.askQuestion(kb, "为什么").status, "none");
+});
+
+ok("recent sorts newest first; demo excluded from stats/ask", () => {
+  const old = core.createNote({ title: "旧", body: "x" }, now);
+  const fresh = core.createNote({ title: "新", body: "x" }, now + core.DAY);
+  assert.strictEqual(core.searchNotes([old, fresh], "")[0].note.title, "新");
+  const demo = core.createNote({ title: "示例", isDemo: true, body: "秘密事实" }, now);
+  assert.strictEqual(core.stats([demo], [], now).total, 0);
+  assert.strictEqual(core.stats([demo], [], now).demo, 1);
+  assert.strictEqual(core.askQuestion([demo], "秘密事实").answered, false);
+});
+
+ok("suggestLinks with reasons, dismiss sticks, typed links", () => {
+  const a = core.createNote({ title: "产品反思", topic: "产品", tags: ["产品"],
+    body: "做产品总是在不断增加功能，忽略用户最核心的需求，要减少不必要的功能。" }, now);
+  const b = core.createNote({ title: "MVP最小可行产品", topic: "产品", tags: ["产品"],
+    body: "MVP强调减少不必要的功能，先验证用户核心需求。" }, now);
+  const c = core.createNote({ title: "红烧肉", topic: "生活", body: "五花肉焯水炒糖色。" }, now);
+  const sg = core.suggestLinks(a, [a, b, c]);
+  assert.strictEqual(sg.length, 1);
+  assert.ok(sg[0].reasons.length > 0);
+  core.dismissSuggestion(a, b.title);
+  assert.strictEqual(core.suggestLinks(a, [a, b, c]).length, 0);
+  core.addTypedLink(a, b.title, "替代");
+  assert.deepStrictEqual(a.links, [{ target: b.title, type: "替代" }]);
+  assert.ok(core.backlinks([a, b], b.title).includes(a));
+});
+
+ok("rename propagates to wikilinks, aliases and typed links", () => {
+  const a = core.createNote({ title: "旧名", body: "正文" }, now);
+  const d = core.createNote({ title: "引用", body: "见[[旧名]]和[[旧名|别名]]" }, now);
+  core.addTypedLink(d, "旧名", "支持");
+  const r = core.renameNote([a, d], a.id, "新名");
+  assert.strictEqual(r.updated, 1);
+  assert.ok(d.body.includes("[[新名]]") && d.body.includes("[[新名|别名]]"));
+  assert.strictEqual(d.links[0].target, "新名");
+});
+
 console.log("\n" + passed + " tests passed");

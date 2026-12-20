@@ -93,3 +93,4 @@ html.dark mark { background: #0074e8; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+.sb-wikilink{border:0;background:none;color:#0064d4;cursor:pointer;font:inherit;padding:0;text-decoration:underline;text-underline-offset:2px}

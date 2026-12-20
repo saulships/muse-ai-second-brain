@@ -1,7 +1,11 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.0] — 2026-12-20
 
+Trust fixes from external product review, plus full wikilinks and
+typed/AI-suggested associations.
+
+### Changed
 - CI workflow (Node 20/22, `npm test`) and GitHub Pages live preview.
 - Demo notes moved to `space/demo/demo-notes.json`, so `space/` is
   self-contained: the client fetch and the server `importdemo` no longer
@@ -15,6 +19,7 @@
   `muse-ai-ui@v0.1.0` build. The comparison normalises line endings and
   `.gitattributes` pins the vendored file to LF, so a Windows checkout
   with `core.autocrlf=true` cannot report a false drift.
+
 
 ## [0.1.0] — 2026-12-20
 

@@ -1,1 +1,11 @@
-{"description":"A second-brain Space template for Muse — send this repo to your Muse, it builds the Space and seeds it from your memory.","license":"MIT","name":"muse-ai-second-brain","private":true,"scripts":{"test":"node tests/core.test.js && node tests/actions.test.js","check:css":"node scripts/check-css-sync.js"},"version":"0.1.0"}
+{
+  "description": "A second-brain Space template for Muse — send this repo to your Muse, it builds the Space and seeds it from your memory.",
+  "license": "MIT",
+  "name": "muse-ai-second-brain",
+  "private": true,
+  "scripts": {
+    "test": "node tests/core.test.js && node tests/actions.test.js",
+    "check:css": "node scripts/check-css-sync.js"
+  },
+  "version": "0.2.0"
+}
