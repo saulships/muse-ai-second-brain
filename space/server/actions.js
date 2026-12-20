@@ -12,7 +12,7 @@
  */
 "use strict";
 const core = require("../js/core.js");
-const demo = require("../../demo/demo-notes.json");
+const demo = require("../demo/demo-notes.json");
 
 function createActions(store) {
   store.notes = store.notes || [];

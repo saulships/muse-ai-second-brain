@@ -48,7 +48,7 @@
       save();
     },
     importdemo: function () {
-      return fetch("../demo/demo-notes.json").then(function (r) { return r.json(); })
+      return fetch("demo/demo-notes.json").then(function (r) { return r.json(); })
         .then(function (data) {
           var res = core.importJSON(JSON.stringify(data), store.notes);
           res.added.forEach(function (n) { n.isDemo = true; store.notes.push(n); });
