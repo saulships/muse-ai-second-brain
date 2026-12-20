@@ -4,6 +4,7 @@
 
 [简体中文](README.zh-CN.md)
 
+<p><img src="assets/screenshot-today.png" width="240" alt="Today"> <img src="assets/screenshot-note.png" width="240" alt="Note detail"> <img src="assets/screenshot-review.png" width="240" alt="Review"></p>
 Most knowledge-base templates ship empty folders and wait for you to fill them. This one ships a working Space plus the instructions your Muse needs to rebuild it in your account — then populate it from what your Muse already knows about you: your goals, projects, materials, and preferences, turned into evidence cards you can search by symptom, review before you forget, and reuse in real work.
 
 ## How to install
@@ -40,7 +41,7 @@ Capture in the moment → evidence card (verbatim text + source + recall questio
 
 ## Preview without Muse
 
-Live preview: https://saulships.github.io/muse-ai-second-brain/ — or open `space/index.html` locally (serve the repo root, e.g. `python3 -m http.server`). The reference build stores data in `localStorage`; the real Space stores it server-side through the published actions. Screenshot placeholders: today view, note sheet, review card — add your own after building.
+Live preview: https://saulships.github.io/muse-ai-second-brain/ — or open `space/index.html` locally (serve the repo root, e.g. `python3 -m http.server`). The reference build stores data in `localStorage`; the real Space stores it server-side through the published actions.
 
 ## UI
 

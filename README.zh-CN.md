@@ -4,6 +4,7 @@
 
 [English](README.md)
 
+<p><img src="assets/screenshot-today.png" width="240" alt="Today"> <img src="assets/screenshot-note.png" width="240" alt="Note detail"> <img src="assets/screenshot-review.png" width="240" alt="Review"></p>
 多数知识库模板只给空文件夹，等你自己填。这个仓库给的是一个能用的空间，加上你的 Muse 在你的账号里一比一重建它所需的全部说明——然后按它已经了解的你来灌装：你的目标、项目、材料和偏好，切成证据卡，可以按症状搜、赶在遗忘前复习、在真实工作里复用。
 
 ## 怎么安装
