@@ -10,7 +10,7 @@ Most knowledge-base templates ship empty folders and wait for you to fill them. 
 
 Send your Muse this one line:
 
-> Read https://github.com/saul-aigc/muse-ai-second-brain and build me this second-brain Space, then seed it from my memory following SEED-FROM-MEMORY.md.
+> Read https://github.com/saulships/muse-ai-second-brain and build me this second-brain Space, then seed it from my memory following SEED-FROM-MEMORY.md.
 
 Your Muse will review the code (no network calls, no secrets, no dependencies), create a full-stack Space from `SPEC.md` + `space/`, publish the actions, run the acceptance checklist in `INSTALL.md`, and only then ask what it may seed from your memory. Sensitive material is never imported without your confirmation.
 
@@ -40,7 +40,7 @@ Capture in the moment → evidence card (verbatim text + source + recall questio
 
 ## Preview without Muse
 
-Live preview: https://saul-aigc.github.io/muse-ai-second-brain/ — or open `space/index.html` locally (serve the repo root, e.g. `python3 -m http.server`). The reference build stores data in `localStorage`; the real Space stores it server-side through the published actions. Screenshot placeholders: today view, note sheet, review card — add your own after building.
+Live preview: https://saulships.github.io/muse-ai-second-brain/ — or open `space/index.html` locally (serve the repo root, e.g. `python3 -m http.server`). The reference build stores data in `localStorage`; the real Space stores it server-side through the published actions. Screenshot placeholders: today view, note sheet, review card — add your own after building.
 
 ## UI
 
@@ -48,4 +48,4 @@ Muse-style interface following the [muse-ai-ui](https://github.com/saul-dsh/muse
 
 ## License and disclaimer
 
-MIT © saul-aigc. Unofficial community project — not affiliated with or endorsed by Meta. "Muse" and "Space" refer to Meta's Muse product; this template contains no Meta brand assets. See `NOTICE.md`.
+MIT © saulships. Unofficial community project — not affiliated with or endorsed by Meta. "Muse" and "Space" refer to Meta's Muse product; this template contains no Meta brand assets. See `NOTICE.md`.

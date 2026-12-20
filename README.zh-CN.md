@@ -10,7 +10,7 @@
 
 把这一句发给你的 Muse：
 
-> 读 https://github.com/saul-aigc/muse-ai-second-brain，按它给我建这个第二大脑空间，再按 SEED-FROM-MEMORY.md 用我的记忆灌装。
+> 读 https://github.com/saulships/muse-ai-second-brain，按它给我建这个第二大脑空间，再按 SEED-FROM-MEMORY.md 用我的记忆灌装。
 
 你的 Muse 会先审查代码（无网络请求、无密钥、无依赖），按 `SPEC.md` + `space/` 建全栈空间、发布 actions、跑完 `INSTALL.md` 的验收清单，最后才问你可以从记忆里导入什么。敏感内容未经你确认绝不导入。
 
@@ -48,4 +48,4 @@
 
 ## 许可与声明
 
-MIT © saul-aigc。非官方社区项目，与 Meta 无隶属或背书关系；仓库不含 Meta 品牌素材。见 `NOTICE.md`。
+MIT © saulships。非官方社区项目，与 Meta 无隶属或背书关系；仓库不含 Meta 品牌素材。见 `NOTICE.md`。
