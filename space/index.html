@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Second Brain</title>
+<link rel="stylesheet" href="css/muse-ai-ui.min.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="sb-shell">
+  <nav class="sb-sidebar" id="sidebar" aria-label="主导航"></nav>
+  <main class="sb-main">
+    <div class="sb-topspace"></div>
+    <header class="sb-header">
+      <h1 class="sb-title" id="page-title">今日</h1>
+      <div>
+        <button class="sb-iconbtn" id="btn-new" aria-label="新建笔记"></button>
+        <button class="sb-iconbtn" id="btn-theme" aria-label="切换深色"></button>
+      </div>
+    </header>
+    <section id="view" aria-live="polite"></section>
+  </main>
+</div>
+<nav class="sb-tabbar" id="tabbar" aria-label="底部导航"></nav>
+<div id="sheet-root"></div>
+<script src="js/core.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
