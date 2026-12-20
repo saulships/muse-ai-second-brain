@@ -31,7 +31,7 @@
 
   // --- local adapter mirroring server action names ---
   var actions = {
-    stats: function () { return core.stats(store.notes, store.useEvents); },
+    stats: function () { return core.stats(store.notes, store.useEvents, undefined, store.reviewAttempts); },
     listnotes: function (a) { return core.searchNotes(store.notes, a.query || "", a); },
     addnote: function (a) { var n = core.createNote(a); store.notes.push(n); save(); return n; },
     updatenote: function (a) {
@@ -49,6 +49,10 @@
     addlink: function (a) {
       var n = store.notes.find(function (x) { return x.id === a.id; });
       core.addTypedLink(n, a.target, a.type); save(); return n;
+    },
+    removelink: function (a) {
+      var n = store.notes.find(function (x) { return x.id === a.id; });
+      core.removeTypedLink(n, a.target); save(); return n;
     },
     dismisslink: function (a) {
       var n = store.notes.find(function (x) { return x.id === a.id; });
@@ -497,7 +501,9 @@
       '<div class="sb-body">' + bodyWithLinks(n.body) + "</div>" +
       (typed.length ? '<p class="sb-meta">类型关联：' + typed.map(function (l) {
         return esc(l.type) + ' <button class="sb-wikilink" data-link-title="' +
-          esc(l.target) + '">' + esc(l.target) + "</button>";
+          esc(l.target) + '">' + esc(l.target) + "</button>" +
+          ' <button class="sb-wikilink" data-remove-link="' + esc(l.target) +
+          '" aria-label="移除关联">×</button>';
       }).join("；") + "</p>" : "") +
       (backs.length ? '<p class="sb-meta">反链：' + backs.map(function (b) {
         return '<button class="sb-wikilink" data-open-id="' + b.id + '">' +
@@ -544,6 +550,12 @@
     });
     root.querySelectorAll("[data-open-id]").forEach(function (b) {
       b.addEventListener("click", function () { openNote(b.getAttribute("data-open-id")); });
+    });
+    root.querySelectorAll("[data-remove-link]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        actions.removelink({ id: n.id, target: b.getAttribute("data-remove-link") });
+        openNote(n.id);
+      });
     });
     root.querySelectorAll("[data-sg-confirm]").forEach(function (b) {
       b.addEventListener("click", function () {

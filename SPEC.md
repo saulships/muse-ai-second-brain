@@ -72,9 +72,10 @@ See `space/server/schema.sql`. Three tables:
 | `importmarkdown` | `{markdown}` | `{added, skipped}` — dedupes by title |
 | `exportmarkdown` | `{}` | `{markdown}` — frontmatter + body, wikilinks preserved |
 | `exportjson` | `{}` | `{json}` — `{version:1, notes}` |
-| `stats` | `{}` | `{total, demo, inbox, trash, due, stale, reuse7d, reuseTotal}` — personal counts only; demo counted separately; reuse7d deduped by note |
+| `stats` | `{}` | `{total, demo, inbox, trash, due, stale, reuse7d, reuseTotal, reviewedToday}` — personal counts only; demo counted separately; reuse7d deduped by note |
 | `renamenote` | `{id, title}` | `{note, updated}` — rewrites `[[old]]`, `[[old\|alias]]` and typed-link targets everywhere |
 | `addlink` | `{id, target, type}` | note — type ∈ 相关/支持/反驳/替代 |
+| `removelink` | `{id, target}` | note — removes a confirmed typed link |
 | `dismisslink` | `{id, target}` | note — suggestion never reappears |
 | `suggestlinks` | `{id, limit?}` | `[{noteId, title, score, reasons}]` — local similarity, max 5, suggestion only, never writes |
 

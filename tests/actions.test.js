@@ -85,4 +85,17 @@ ok("importmarkdown dedupes within batch; rename/link actions", () => {
   assert.ok(Array.isArray(c.suggestlinks({ id: n.id })));
 });
 
+
+ok("removelink and reviewedToday match the live Space", () => {
+  const store4 = { notes: [], reviewAttempts: [], useEvents: [] };
+  const d = createActions(store4);
+  const n = d.addnote({ title: "源", body: "x", question: "q" });
+  d.addlink({ id: n.id, target: "目标", type: "支持" });
+  d.removelink({ id: n.id, target: "目标" });
+  assert.strictEqual(n.links.length, 0);
+  assert.strictEqual(d.stats().reviewedToday, 0);
+  d.gradereview({ id: n.id, grade: "easy" });
+  assert.strictEqual(d.stats().reviewedToday, 1);
+});
+
 console.log("\n" + passed + " tests passed");

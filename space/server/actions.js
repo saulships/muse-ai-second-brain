@@ -122,6 +122,11 @@ function createActions(store) {
       core.addTypedLink(n, args.target, args.type);
       return n;
     },
+    removelink(args = {}) {
+      const n = mustFind(args.id);
+      core.removeTypedLink(n, args.target);
+      return n;
+    },
     dismisslink(args = {}) {
       const n = mustFind(args.id);
       core.dismissSuggestion(n, args.target);
@@ -138,7 +143,7 @@ function createActions(store) {
       return { json: core.exportJSON(store.notes) };
     },
     stats() {
-      return core.stats(store.notes, store.useEvents);
+      return core.stats(store.notes, store.useEvents, undefined, store.reviewAttempts);
     }
   };
 }

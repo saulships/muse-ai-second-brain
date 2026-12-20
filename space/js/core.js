@@ -356,7 +356,7 @@
              citations: [], related: [], connections: [] };
   }
 
-  function stats(notes, useEvents, now) {
+  function stats(notes, useEvents, now, reviewAttempts) {
     var t = now || Date.now();
     var personal = notes.filter(function (n) { return !n.isDemo; });
     var active = personal.filter(function (n) { return n.status === "active"; });
@@ -382,7 +382,11 @@
         return t - new Date(ref).getTime() > 30 * DAY;
       }).length,
       reuse7d: reuse7d,
-      reuseTotal: events.length
+      reuseTotal: events.length,
+      reviewedToday: (reviewAttempts || []).filter(function (a) {
+        return new Date(a.reviewedAt).toDateString() ===
+          new Date(t).toDateString();
+      }).length
     };
   }
 
@@ -467,6 +471,13 @@
       return l.target !== targetTitle;
     });
     note.links.push({ target: targetTitle, type: type });
+    return note;
+  }
+
+  function removeTypedLink(note, targetTitle) {
+    note.links = typedLinks(note).filter(function (l) {
+      return l.target !== targetTitle;
+    });
     return note;
   }
 
@@ -662,7 +673,8 @@
     stats: stats, exportMarkdown: exportMarkdown, importMarkdown: importMarkdown,
     exportJSON: exportJSON, importJSON: importJSON,
     LINK_TYPES: LINK_TYPES, typedLinks: typedLinks,
-    addTypedLink: addTypedLink, dismissSuggestion: dismissSuggestion,
+    addTypedLink: addTypedLink, removeTypedLink: removeTypedLink,
+    dismissSuggestion: dismissSuggestion,
     renameNote: renameNote, suggestLinks: suggestLinks,
     personalLinks: personalLinks, neighbours: neighbours
   };
