@@ -308,30 +308,59 @@
   }
 
   function renderGraph() {
-    var notes = store.notes.filter(function (n) { return n.status === "active"; });
-    var cx = 180, cy = 180, r = 130;
-    var pos = {};
-    notes.forEach(function (n, i) {
-      var a = (i / Math.max(notes.length, 1)) * Math.PI * 2;
-      pos[n.title] = { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a), id: n.id };
+    var notes = store.notes.filter(function (n) { return n.status === "active" && !n.isDemo; });
+    var cx = 180, cy = 180;
+    // Cluster by topic: each topic gets an arc sector, nodes spread
+    // inside it. Radius shrinks with count so nodes never merge.
+    var topics = {};
+    notes.forEach(function (n) { (topics[n.topic] = topics[n.topic] || []).push(n); });
+    var topicNames = Object.keys(topics);
+    var colors = ["#0064d4", "#0a7d4f", "#b25e09", "#7c3aed", "#c2185b", "#00838f"];
+    var pos = {}, degree = {};
+    notes.forEach(function (n) {
+      core.extractLinks(n.body).concat(
+        core.typedLinks(n).map(function (l) { return l.target; })
+      ).forEach(function (t) { degree[n.title] = (degree[n.title] || 0) + 1; degree[t] = (degree[t] || 0) + 1; });
     });
-    var edges = "", nodes = "";
+    topicNames.forEach(function (topic, ti) {
+      var list = topics[topic];
+      var a0 = (ti / topicNames.length) * Math.PI * 2;
+      var span = (Math.PI * 2 / topicNames.length) * 0.82;
+      list.forEach(function (n, i) {
+        var a = a0 + span * (list.length === 1 ? 0.5 : i / (list.length - 1));
+        var r = 95 + (i % 3) * 28;
+        pos[n.title] = { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a),
+                         id: n.id, color: colors[ti % colors.length] };
+      });
+    });
+    var nodeR = notes.length > 40 ? 4 : notes.length > 15 ? 5.5 : 7;
+    var labelled = notes.slice().sort(function (a, b) {
+      return (degree[b.title] || 0) - (degree[a.title] || 0);
+    }).slice(0, 8).map(function (n) { return n.title; });
+    var edges = "", nodesSvg = "";
     notes.forEach(function (n) {
       core.extractLinks(n.body).forEach(function (t) {
         if (pos[t]) edges += '<line x1="' + pos[n.title].x + '" y1="' + pos[n.title].y +
-          '" x2="' + pos[t].x + '" y2="' + pos[t].y + '" stroke="currentColor" opacity=".3"/>';
+          '" x2="' + pos[t].x + '" y2="' + pos[t].y + '" stroke="currentColor" opacity=".25"/>';
       });
     });
     notes.forEach(function (n) {
       var p = pos[n.title];
-      nodes += '<g data-open="' + n.id + '" style="cursor:pointer">' +
-        '<circle cx="' + p.x + '" cy="' + p.y + '" r="7" fill="#0064d4"/>' +
-        '<text x="' + p.x + '" y="' + (p.y - 12) + '" text-anchor="middle" font-size="11" fill="currentColor">' +
-        esc(n.title.length > 10 ? n.title.slice(0, 10) + "…" : n.title) + "</text></g>";
+      var showLabel = labelled.indexOf(n.title) >= 0;
+      nodesSvg += '<g data-open="' + n.id + '" style="cursor:pointer"><title>' + esc(n.title) + "</title>" +
+        '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + nodeR + '" fill="' + p.color +
+        '" opacity="' + ((degree[n.title] || 0) ? 1 : 0.45) + '"/>' +
+        (showLabel
+          ? '<text x="' + p.x + '" y="' + (p.y - nodeR - 3) + '" text-anchor="middle" font-size="10" fill="currentColor">' +
+            esc(n.title.length > 10 ? n.title.slice(0, 10) + "…" : n.title) + "</text>"
+          : "") + "</g>";
     });
     view.innerHTML = '<div class="sb-group">知识图谱</div>' +
+      '<p class="sb-meta">' + topicNames.map(function (t, i) {
+        return '<span style="color:' + colors[i % colors.length] + '">●</span> ' + esc(t);
+      }).join("　") + " · 点节点打开，悬停看标题</p>" +
       (notes.length
-        ? '<svg viewBox="0 0 360 360" width="100%" role="img" aria-label="知识图谱">' + edges + nodes + "</svg>"
+        ? '<svg viewBox="0 0 360 360" width="100%" role="img" aria-label="知识图谱">' + edges + nodesSvg + "</svg>"
         : '<div class="sb-empty">还没有笔记。</div>') +
       '<div class="sb-row-actions"><button class="sb-btn" id="btn-back">返回</button></div>';
     document.getElementById("btn-back").addEventListener("click", render);
