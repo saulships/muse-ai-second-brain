@@ -36,7 +36,7 @@
 | `INSTALL.md` | 给接收方 Muse 的安装流程 |
 | `SEED-FROM-MEMORY.md` | 如何把你的记忆变成证据卡，含同意关口 |
 | `space/` | 参考实现：客户端 UI、核心逻辑、server actions、数据模型 |
-| `demo/` | 8 篇通用示例 |
+| `space/demo/` | 8 篇通用示例 |
 | `tests/` | 核心逻辑与 actions 测试（`npm test`） |
 
 ## 不用 Muse 先预览

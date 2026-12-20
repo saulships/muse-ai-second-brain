@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-24.04
@@ -18,3 +21,13 @@ jobs:
           node-version: ${{ matrix.node }}
       - name: Run tests
         run: npm test
+
+  css-sync:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify vendored muse-ai-ui stylesheet
+        run: npm run check:css

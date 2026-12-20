@@ -138,7 +138,7 @@ It uses a localStorage adapter with the same action names/shapes as
 server actions. `space/js/core.js` holds the pure logic shared by
 client and server. `space/server/actions.js` is the reference server
 implementation against a plain store object; `space/server/schema.sql`
-is the data model. Demo notes live in `demo/demo-notes.json` and are
+is the data model. Demo notes live in `space/demo/demo-notes.json` and are
 imported only via `importdemo`.
 
 ## 7. Acceptance checklist

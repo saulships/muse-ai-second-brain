@@ -36,7 +36,7 @@ Capture in the moment → evidence card (verbatim text + source + recall questio
 | `INSTALL.md` | Step-by-step build instructions for the receiving Muse |
 | `SEED-FROM-MEMORY.md` | How your Muse turns your memory into evidence cards — with consent gates |
 | `space/` | Reference implementation: client UI, core logic, server actions, schema |
-| `demo/` | 8 generic demo notes |
+| `space/demo/` | 8 generic demo notes |
 | `tests/` | Core logic and action tests (`npm test`) |
 
 ## Preview without Muse

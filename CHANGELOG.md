@@ -3,6 +3,18 @@
 ## [Unreleased]
 
 - CI workflow (Node 20/22, `npm test`) and GitHub Pages live preview.
+- Demo notes moved to `space/demo/demo-notes.json`, so `space/` is
+  self-contained: the client fetch and the server `importdemo` no longer
+  reach outside the folder a receiving Muse copies. `INSTALL.md`,
+  `SPEC.md`, `README.md`, `README.zh-CN.md` and `NOTICE.md` updated.
+- Pages now publishes only `index.html` and `space/` instead of the whole
+  repository; `tests/`, `.github/` and the docs are no longer served.
+- CI gained explicit `permissions: contents: read` and a `check:css` job
+  (`npm run check:css`) that fails when the vendored
+  `space/css/muse-ai-ui.min.css` drifts from the pinned upstream
+  `muse-ai-ui@v0.1.0` build. The comparison normalises line endings and
+  `.gitattributes` pins the vendored file to LF, so a Windows checkout
+  with `core.autocrlf=true` cannot report a false drift.
 
 ## [0.1.0] — 2026-12-20
 

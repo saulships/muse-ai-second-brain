@@ -7,9 +7,9 @@ steps in order. Do not skip the review or the acceptance checklist.
 ## 1. Review before you build
 
 - Read `SPEC.md`, `space/js/core.js`, `space/js/app.js`,
-  `space/server/actions.js`, and `demo/demo-notes.json`.
+  `space/server/actions.js`, and `space/demo/demo-notes.json`.
 - Verify: no external network requests (the reference preview's only
-  fetch is the bundled `demo/demo-notes.json` by relative path), no
+  fetch is the bundled `space/demo/demo-notes.json` by relative path), no
   external CDN or analytics, no secrets or API keys, no personal
   data, demo notes are generic.
 - If anything contradicts this, stop and tell the owner what you found

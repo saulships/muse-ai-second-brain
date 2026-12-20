@@ -12,5 +12,5 @@ Its license header is preserved in the file. UI measurements follow
 that project's specification; see its repository for evidence grades
 and coverage.
 
-Demo notes in `demo/` are generic example content written for this
+Demo notes in `space/demo/` are generic example content written for this
 template. They describe no real person.
