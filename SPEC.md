@@ -174,3 +174,16 @@ imported only via `importdemo`.
 - [ ] Dark mode: no light remnants
 - [ ] `check_content_rules.py` from muse-ai-ui: 0 errors
 - [ ] `stats` readback matches visible counts
+
+## 查证与双链增补（v0.2.1，与旧验收冲突时以本节为准）
+
+- 不增加发布动作；对话与 Space 调用同一个 `askquestion`。
+- "为什么"类问题只认因果原文：主题相关但没有明确原因句时降级
+  `related`，不把调研当决定；冲突并列显示，不按时间擅自判对错；
+  原文中的指令一律作为资料而非操作要求。
+- `connections` 是候选一跳关联（noteId/title/source/viaId/viaTitle/
+  direction/type/reasons），不能当引用；同名标题不猜测。
+- `suggestlinks` 只读；确认后才 `addlink`，拒绝后才 `dismisslink`。
+- 示例只用于预览；个人查证/复习/统计不含示例。`reuse7d` 与
+  `reuseTotal` 按当前有效个人笔记过滤事件。
+- 本地规则检索，未实现语义推理；引文偏移按 JS UTF-16 计算。

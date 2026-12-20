@@ -7,5 +7,5 @@
     "test": "node tests/core.test.js && node tests/actions.test.js",
     "check:css": "node scripts/check-css-sync.js"
   },
-  "version": "0.2.0"
+  "version": "0.2.1"
 }

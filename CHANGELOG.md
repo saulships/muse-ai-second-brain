@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.1] — 2026-12-20
+
+- Why-questions require a causal passage: topic-only matches degrade
+  to `related`, never evidence.
+- `askquestion` returns one-hop `connections` (wikilink/typed-link
+  neighbours, ambiguous titles skipped) as exploration hints.
+- Reuse stats filter events to current personal notes;
+  `suggestlinks` stays within the same demo/personal scope.
+
 ## [0.2.0] — 2026-12-20
 
 Trust fixes from external product review, plus full wikilinks and

@@ -56,7 +56,7 @@
     },
     suggestlinks: function (a) {
       var n = store.notes.find(function (x) { return x.id === a.id; });
-      return core.suggestLinks(n, store.notes, a.limit);
+      return core.personalLinks(n, store.notes, a.limit);
     },
     suggestcapture: function (a) { return core.suggestCapture(a.text, store.notes); },
     askquestion: function (a) { return core.askQuestion(store.notes, a.question); },
@@ -413,12 +413,25 @@
         }).join("；") + '</p><div class="sb-row-actions">' +
           '<button class="sb-btn" id="btn-copy">复制并带出处</button></div>';
       }
+      if (res.connections && res.connections.length) {
+        html += '<p class="sb-meta">沿双链继续查看（不作为依据）：' +
+          res.connections.map(function (c) {
+            return '<button class="sb-wikilink" data-open-id="' + c.noteId +
+              '">' + esc(c.title) + "</button>（" + esc(c.reasons.join(" · ")) + "）";
+          }).join("；") + "</p>";
+      }
       if (res.related && res.related.length) {
         html += '<p class="sb-meta">相关资料：' + res.related.map(function (r) {
           return esc(r.title) + "（" + esc(r.source) + "）";
         }).join("；") + "</p>";
       }
       document.getElementById("ask-result").innerHTML = html + "</div>";
+      document.getElementById("ask-result")
+        .querySelectorAll("[data-open-id]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            openNote(b.getAttribute("data-open-id"));
+          });
+        });
       var copyBtn = document.getElementById("btn-copy");
       if (copyBtn) copyBtn.addEventListener("click", function () {
         var text = res.citations.map(function (c) {

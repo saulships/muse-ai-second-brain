@@ -149,4 +149,26 @@ ok("rename propagates to wikilinks, aliases and typed links", () => {
   assert.strictEqual(d.links[0].target, "新名");
 });
 
+
+ok("why-question needs causal passage; connections one hop", () => {
+  const kb = [
+    core.createNote({ id: "a", title: "范围评审",
+      body: "离线同步竞品调研。" + "其他议题。".repeat(50) +
+        "本期暂缓离线同步。原因是多端冲突尚未解决。[[项目风险]]" }, now),
+    core.createNote({ id: "b", title: "项目风险", body: "[[下一步]]" }, now),
+    core.createNote({ id: "c", title: "下一步", body: "计划" }, now),
+    core.createNote({ id: "d", title: "周报", body: "[[范围评审]]" }, now),
+    core.createNote({ id: "e", title: "示例", isDemo: true, body: "[[范围评审]]" }, now)
+  ];
+  const r = core.askQuestion(kb, "我们上次为什么没做离线同步？");
+  assert.strictEqual(r.status, "evidence");
+  assert.ok(r.citations[0].excerpt.includes("多端冲突"));
+  assert.deepStrictEqual(r.connections.map((x) => x.noteId).sort(), ["b", "d"]);
+  const topicOnly = core.askQuestion(
+    [core.createNote({ title: "调研", body: "离线同步有三个竞品。" }, now)],
+    "我们上次为什么没做离线同步？");
+  assert.strictEqual(topicOnly.status, "related");
+  assert.strictEqual(topicOnly.answered, false);
+});
+
 console.log("\n" + passed + " tests passed");

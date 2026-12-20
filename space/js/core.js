@@ -271,6 +271,48 @@
         start: start + lead, end: start + lead + excerpt.length
       });
     });
+    if (WHY_RE.test(String(question || ""))) {
+      var terms = subjectTerms(String(question || ""));
+      var candidates = pool.filter(function (n) {
+        return terms.length && terms.every(function (t) {
+          return (n.title + " " + n.body).toLowerCase().indexOf(t) >= 0;
+        });
+      });
+      var reasonCites = candidates.map(function (n) {
+        return findReason(n, terms);
+      }).filter(Boolean).slice(0, 5).map(function (c, i) {
+        c.index = i + 1; return c;
+      });
+      var relMap = {};
+      candidates.forEach(function (n) {
+        if (!reasonCites.some(function (c) { return c.noteId === n.id; })) {
+          relMap[n.id] = { noteId: n.id, title: n.title,
+            source: n.source || "未记录来源",
+            reasons: ["主题相关，未确认原因"] };
+        }
+      });
+      var relList = Object.keys(relMap).map(function (k) { return relMap[k]; })
+        .slice(0, 5);
+      var seedIds = {};
+      (reasonCites.length ? reasonCites : relList).forEach(function (x) {
+        seedIds[x.noteId] = 1;
+      });
+      return {
+        answered: reasonCites.length > 0,
+        status: reasonCites.length ? "evidence"
+          : relList.length ? "related" : "none",
+        answer: reasonCites.length
+          ? reasonCites.map(function (c) {
+              return "[" + c.index + "] " + c.excerpt;
+            }).join("\n")
+          : relList.length ? "找到相关记录，但未找到明确说明原因的原文。"
+          : "没有找到相关记录。",
+        citations: reasonCites, related: relList,
+        connections: neighbours(pool, seedIds).filter(function (x) {
+          return !relList.some(function (r) { return r.noteId === x.noteId; });
+        })
+      };
+    }
     evidence.sort(function (a, b) { return b.score - a.score; });
     evidence = evidence.slice(0, 5);
     if (evidence.length) {
@@ -283,7 +325,9 @@
                answer: citations.map(function (c) {
                  return "[" + c.index + "] " + c.excerpt;
                }).join("\n"),
-               citations: citations, related: [] };
+               citations: citations, related: [],
+               connections: neighbours(pool, citations.reduce(
+                 function (m, c) { m[c.noteId] = 1; return m; }, {})) };
     }
     var seenRel = {}, relHits = searchNotes(pool, question);
     segs.forEach(function (seg) {
@@ -298,19 +342,31 @@
     if (related.length) {
       return { answered: false, status: "related",
                answer: "找到相关资料，但没有找到能直接回答的原文依据。",
-               citations: [], related: related };
+               citations: [], related: related,
+               connections: neighbours(pool, related.reduce(
+                 function (m, r) { m[r.noteId] = 1; return m; }, {}))
+                 .filter(function (x) {
+                   return !related.some(function (r) {
+                     return r.noteId === x.noteId;
+                   });
+                 }) };
     }
     return { answered: false, status: "none",
              answer: "知识库里没有找到依据，无法回答。先把相关材料存进来再问。",
-             citations: [], related: [] };
+             citations: [], related: [], connections: [] };
   }
 
   function stats(notes, useEvents, now) {
     var t = now || Date.now();
     var personal = notes.filter(function (n) { return !n.isDemo; });
     var active = personal.filter(function (n) { return n.status === "active"; });
+    var personalIds = {};
+    personal.forEach(function (n) { personalIds[n.id] = 1; });
+    var events = (useEvents || []).filter(function (e) {
+      return !e.noteId || personalIds[e.noteId];
+    });
     var reuseSeen = {}, reuse7d = 0;
-    (useEvents || []).forEach(function (e, i) {
+    events.forEach(function (e, i) {
       if (t - new Date(e.usedAt).getTime() > 7 * DAY) return;
       var key = e.noteId || ("ev" + i);
       if (!reuseSeen[key]) { reuseSeen[key] = 1; reuse7d++; }
@@ -326,7 +382,7 @@
         return t - new Date(ref).getTime() > 30 * DAY;
       }).length,
       reuse7d: reuse7d,
-      reuseTotal: (useEvents || []).length
+      reuseTotal: events.length
     };
   }
 
@@ -513,6 +569,91 @@
       .slice(0, limit);
   }
 
+  // "Why" questions need a causal passage, not just a topic match;
+  // connections are one-hop wikilink/typed-link neighbours of the
+  // cited/related notes — exploration hints, never evidence.
+  var WHY_RE = /为什么|为何|原因|理由|怎么会|\bwhy\b/i;
+  var CAUSAL_RE = /因为|由于|原因(?:是|在于|为|[:：])|理由(?:是|为|[:：])|导致|所以|考虑到|受限于|为了|\bbecause\b|\bdue to\b/i;
+  var UNKNOWN_RE = /原因不明|原因未知|尚不清楚|待确认|未记录原因|没有记录原因|原因是[？?]|原因是什么|原因是未知|原因是待定/;
+
+  function subjectTerms(q) {
+    return q.toLowerCase().replace(/[？?！!，,。:：]/g, " ")
+      .replace(/我们|你们|上次|这次|为什么|为何|请问|是什么|原因|理由|怎么会|决定|暂缓|取消|推迟|延期|没做|不做|没有做|\b(?:why|was|is|did|the|we|a|an)\b/gi, " ")
+      .split(/\s+|的/).filter(function (t) { return t.length >= 2; });
+  }
+
+  function findReason(note, terms) {
+    var body = String(note.body || "");
+    var parts = Array.from(body.matchAll(/[^。！？!?；;\n]+[。！？!?；;]?/gu));
+    for (var i = 0; i < parts.length; i++) {
+      var hit = parts[i], s = hit[0];
+      if (!terms.length || !terms.every(function (t) {
+        return s.toLowerCase().indexOf(t) >= 0;
+      })) continue;
+      var end = hit.index + s.length;
+      if (!CAUSAL_RE.test(s)) {
+        var next = parts[i + 1];
+        if (!next || next.index !== end ||
+            !/^\s*(原因|理由|因为|由于|考虑到|受限于|为了|because\b|due to\b)/i.test(next[0])) continue;
+        end += next[0].length;
+      }
+      var excerpt = body.slice(hit.index, end);
+      var cue = excerpt.match(CAUSAL_RE);
+      if (!cue || UNKNOWN_RE.test(excerpt) || /[？?]/.test(excerpt) ||
+          excerpt.length > 700 ||
+          excerpt.slice(cue.index + cue[0].length)
+            .replace(/[\s。！；:：.]/g, "").length < 2) continue;
+      return { noteId: note.id, title: note.title,
+               source: note.source || "未记录来源", excerpt: excerpt,
+               start: hit.index, end: end };
+    }
+    return null;
+  }
+
+  function neighbours(pool, seedIds) {
+    var byTitle = {}, ambiguous = {}, edges = {};
+    pool.forEach(function (n) {
+      if (byTitle[n.title]) ambiguous[n.title] = 1;
+      byTitle[n.title] = n;
+    });
+    function emit(from, to, type) {
+      if (from.id === to.id ||
+          !!seedIds[from.id] === !!seedIds[to.id]) return;
+      var out = !!seedIds[from.id];
+      var other = out ? to : from, via = out ? from : to;
+      if (!edges[other.id]) {
+        edges[other.id] = {
+          noteId: other.id, title: other.title,
+          source: other.source || "未记录来源",
+          viaId: via.id, viaTitle: via.title,
+          direction: out ? "out" : "in", type: type,
+          reasons: [(out ? "引用自：" : "反向引用：") + via.title + " · " + type]
+        };
+      }
+    }
+    pool.forEach(function (n) {
+      var links = typedLinks(n).concat(
+        extractLinks(n.body).map(function (t) {
+          return { target: t, type: "wiki" };
+        }));
+      links.forEach(function (link) {
+        var title = String(link.target || "").split(/[|#]/)[0].trim();
+        if (!title || ambiguous[title]) return;
+        var to = byTitle[title];
+        if (to) emit(n, to, link.type || "相关");
+      });
+    });
+    return Object.keys(edges).map(function (k) { return edges[k]; })
+      .slice(0, 5);
+  }
+
+  function personalLinks(note, notes, limit) {
+    if (note.status !== "active") return [];
+    return suggestLinks(note, notes.filter(function (x) {
+      return x.status === "active" && !!x.isDemo === !!note.isDemo;
+    }), limit);
+  }
+
   var api = {
     DAY: DAY, ALIASES: ALIASES, createNote: createNote, escapeHtml: escapeHtml,
     extractLinks: extractLinks, backlinks: backlinks, expandQuery: expandQuery,
@@ -522,7 +663,8 @@
     exportJSON: exportJSON, importJSON: importJSON,
     LINK_TYPES: LINK_TYPES, typedLinks: typedLinks,
     addTypedLink: addTypedLink, dismissSuggestion: dismissSuggestion,
-    renameNote: renameNote, suggestLinks: suggestLinks
+    renameNote: renameNote, suggestLinks: suggestLinks,
+    personalLinks: personalLinks, neighbours: neighbours
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = api;

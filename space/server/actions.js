@@ -129,7 +129,7 @@ function createActions(store) {
     },
     suggestlinks(args = {}) {
       const n = mustFind(args.id);
-      return core.suggestLinks(n, store.notes, args.limit);
+      return core.personalLinks(n, store.notes, args.limit);
     },
     exportmarkdown() {
       return { markdown: core.exportMarkdown(store.notes) };
