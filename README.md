@@ -44,7 +44,7 @@ Live preview: https://saulships.github.io/muse-ai-second-brain/ — or open `spa
 
 ## UI
 
-Muse-style interface following the [muse-ai-ui](https://github.com/saul-dsh/muse-ai-ui) design system (MIT): mobile route-page header, icon tab bar, desktop sidebar, bottom sheets, dark mode, 36/44px single-line buttons.
+Muse-style interface following the [muse-ai-ui](https://github.com/saulships/muse-ai-ui) design system (MIT): mobile route-page header, icon tab bar, desktop sidebar, bottom sheets, dark mode, 36/44px single-line buttons.
 
 ## License and disclaimer
 

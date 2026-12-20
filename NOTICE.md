@@ -6,8 +6,8 @@ this repository contains no Meta brand assets, fonts, icons, or
 proprietary code.
 
 The bundled stylesheet `space/css/muse-ai-ui.min.css` comes from the
-[muse-ai-ui](https://github.com/saul-dsh/muse-ai-ui) design system
-(MIT License, © saul-dsh), a Muse-style UI specification and CSS kit.
+[muse-ai-ui](https://github.com/saulships/muse-ai-ui) design system
+(MIT License, © saulships), a Muse-style UI specification and CSS kit.
 Its license header is preserved in the file. UI measurements follow
 that project's specification; see its repository for evidence grades
 and coverage.

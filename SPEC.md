@@ -103,7 +103,7 @@ Five tabs: Today / Inbox / Notes / Review / Ask.
 
 ## 5. UI specification (muse-ai-ui)
 
-Follow https://github.com/saul-dsh/muse-ai-ui (MIT). Key numbers:
+Follow https://github.com/saulships/muse-ai-ui (MIT). Key numbers:
 
 - Light background `#fcfcfc` (not pure white), accent `#0064d4`;
   dark `.dark` on `<html>`: background `#181819`, panel `#28292b`,

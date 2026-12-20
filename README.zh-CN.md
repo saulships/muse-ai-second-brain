@@ -44,7 +44,7 @@
 
 ## 界面
 
-按 [muse-ai-ui](https://github.com/saul-dsh/muse-ai-ui) 设计系统（MIT）的 Muse 风格：移动端路由页大标题页头、图标底栏、桌面侧栏、底部弹层、深色模式、36/44px 单行按钮。
+按 [muse-ai-ui](https://github.com/saulships/muse-ai-ui) 设计系统（MIT）的 Muse 风格：移动端路由页大标题页头、图标底栏、桌面侧栏、底部弹层、深色模式、36/44px 单行按钮。
 
 ## 许可与声明
 
