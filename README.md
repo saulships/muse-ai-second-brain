@@ -40,7 +40,7 @@ Capture in the moment → evidence card (verbatim text + source + recall questio
 
 ## Preview without Muse
 
-Open `space/index.html` in a browser (serve the repo root, e.g. `python3 -m http.server`). The reference build stores data in `localStorage`; the real Space stores it server-side through the published actions. Screenshot placeholders: today view, note sheet, review card — add your own after building.
+Live preview: https://saul-aigc.github.io/muse-ai-second-brain/ — or open `space/index.html` locally (serve the repo root, e.g. `python3 -m http.server`). The reference build stores data in `localStorage`; the real Space stores it server-side through the published actions. Screenshot placeholders: today view, note sheet, review card — add your own after building.
 
 ## UI
 

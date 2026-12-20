@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- CI workflow (Node 20/22, `npm test`) and GitHub Pages live preview.
+
 ## [0.1.0] — 2026-12-20
 
 First release of the muse-ai-second-brain Space template.
