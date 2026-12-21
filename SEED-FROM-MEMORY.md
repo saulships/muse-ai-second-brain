@@ -37,15 +37,15 @@ document turns it into evidence cards — with consent gates.
 4. **Import via actions.** Use `addnote` per card (or
    `importmarkdown` in bulk). Import is idempotent by title — safe to
    re-run after fixing a batch.
-5. **Verify.** `stats` readback (total matches plan, demo = 0 unless
+5. **Verify.** `libraryreport` readback (total matches plan, demo = 0 unless
    owner kept it, trash = 0), then spot-search 3–5 symptom queries
    the owner would actually type; each must hit with a reason.
    Report counts and search results; show the Space card.
 6. **Keep it alive.** In future chats, when the owner shares material
    worth keeping, offer to file it as a card. When an old card gets
    used in real work, `markreused` it — that is the metric that
-   matters. Review queue surfaces due cards; mistakes resurface
-   sooner.
+   matters. Weave related cards together with `[[wikilinks]]` so the
+   library stays a connected graph.
 
 ## What not to do
 

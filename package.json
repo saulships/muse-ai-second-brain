@@ -4,8 +4,10 @@
   "name": "muse-ai-second-brain",
   "private": true,
   "scripts": {
-    "test": "node tests/core.test.js && node tests/actions.test.js",
+    "test": "node tests/core.test.js && node tests/actions.test.js && node tests/v03.test.js && node tests/v04.test.js && node tests/v06.test.js && node tests/v07.test.js && node tests/v08.test.js && node tests/v09.test.js && node tests/v10.test.js && node tests/v11.test.js && node tests/v12.test.js",
+    "verify:data": "node scripts/verify-data.js",
+    "serve": "node scripts/serve.js",
     "check:css": "node scripts/check-css-sync.js"
   },
-  "version": "0.2.1"
+  "version": "0.9.0"
 }

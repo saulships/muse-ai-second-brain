@@ -33,23 +33,6 @@ ok("wikilinks and backlinks", () => {
   assert.strictEqual(backs[0].title, "睡眠不足会放大焦虑");
 });
 
-ok("capture suggestion is only a suggestion", () => {
-  const s = core.suggestCapture("健康 睡眠不足会放大焦虑 #睡眠 #情绪\n正文", notes);
-  assert.strictEqual(s.topic, "健康");
-  assert.deepStrictEqual(s.tags, ["睡眠", "情绪"]);
-  assert.ok(s.links.includes("睡眠不足会放大焦虑"));
-});
-
-ok("three-grade review scheduling", () => {
-  const again = core.gradeReview(notes[0], "again", now);
-  const hard = core.gradeReview(notes[0], "hard", now);
-  const easy = core.gradeReview(notes[0], "easy", now);
-  assert.strictEqual(new Date(again.nextReviewAt) - now, 1 * core.DAY);
-  assert.strictEqual(new Date(hard.nextReviewAt) - now, 3 * core.DAY);
-  assert.strictEqual(new Date(easy.nextReviewAt) - now, 7 * core.DAY);
-  assert.strictEqual(again.lapses, 1);
-});
-
 ok("grounded QA cites sources and refuses without evidence", () => {
   const res = core.askQuestion(notes, "失眠怎么办");
   assert.strictEqual(res.answered, true);
@@ -85,15 +68,6 @@ ok("xss escaping and safe highlight", () => {
   assert.ok(out.includes("<mark>睡眠</mark>"));
 });
 
-ok("stats are real counts", () => {
-  const s = core.stats(notes, [{ usedAt: new Date(now).toISOString() }], now + 2 * core.DAY);
-  assert.strictEqual(s.total, 3);
-  assert.strictEqual(s.due, 3);
-  assert.strictEqual(s.reuse7d, 1);
-  assert.strictEqual(s.trash, 0);
-});
-
-
 ok("ask returns paragraph evidence, related, or none", () => {
   const kb = [
     core.createNote({ title: "春季版范围评审", source: "4月8日项目会议纪要",
@@ -113,13 +87,11 @@ ok("ask returns paragraph evidence, related, or none", () => {
   assert.strictEqual(core.askQuestion(kb, "为什么").status, "none");
 });
 
-ok("recent sorts newest first; demo excluded from stats/ask", () => {
+ok("recent sorts newest first; demo excluded from ask", () => {
   const old = core.createNote({ title: "旧", body: "x" }, now);
   const fresh = core.createNote({ title: "新", body: "x" }, now + core.DAY);
   assert.strictEqual(core.searchNotes([old, fresh], "")[0].note.title, "新");
   const demo = core.createNote({ title: "示例", isDemo: true, body: "秘密事实" }, now);
-  assert.strictEqual(core.stats([demo], [], now).total, 0);
-  assert.strictEqual(core.stats([demo], [], now).demo, 1);
   assert.strictEqual(core.askQuestion([demo], "秘密事实").answered, false);
 });
 

@@ -7,13 +7,22 @@ steps in order. Do not skip the review or the acceptance checklist.
 ## 1. Review before you build
 
 - Read `SPEC.md`, `space/js/core.js`, `space/js/app.js`,
-  `space/server/actions.js`, and `space/demo/demo-notes.json`.
-- Verify: no external network requests (the reference preview's only
-  fetch is the bundled `space/demo/demo-notes.json` by relative path), no
-  external CDN or analytics, no secrets or API keys, no personal
-  data, demo notes are generic.
+  `space/js/graph.js`, `space/server/actions.js`, and
+  `space/demo/demo-notes.json`.
+- Verify: no external network requests (the reference preview only fetches
+  the bundled `space/demo/demo-notes.json` and the repository's own
+  `data/notes.json`, both by relative path), no external CDN or analytics,
+  no secrets or API keys, no personal data, demo notes are generic.
 - If anything contradicts this, stop and tell the owner what you found
   instead of building.
+
+## 1b. Self-check the reference build
+
+```
+npm test              # 55 checks: core, actions, v0.3, v0.4, v0.6, v0.7
+npm run verify:data   # data/notes.json imports with zero field loss
+node scripts/serve.js # preview at http://127.0.0.1:4173/space/
+```
 
 ## 2. Build the Space
 
@@ -34,20 +43,45 @@ steps in order. Do not skip the review or the acceptance checklist.
 Run through `SPEC.md` §7 on the built Space, in a sandbox or with
 demo data you clear afterwards:
 
-1. Stats readback on empty library: all zeros.
+1. `libraryreport` readback on empty library: all zeros.
 2. `importdemo` → 8 notes; symptom search "睡不着" (or "insomnia")
    hits with reasons; open a note, check wikilinks and backlinks.
 3. Markdown export → import into a cleared library → round-trip
    intact; second import adds 0.
-4. Review flow: question first, reveal, grade, reschedule 1/3/7 days.
-5. Soft delete → restore; purge refuses a non-trash note.
-6. Ask a question the demo data can answer (citations present) and
+4. Soft delete → restore; purge refuses a non-trash note.
+5. Ask a question the demo data can answer (citations present) and
    one it cannot (explicit refusal).
-7. 390px viewport: no horizontal overflow, buttons single-line, no
+6. 390px viewport: no horizontal overflow, buttons single-line, no
    console errors. Dark mode: no light remnants.
-8. If available, run muse-ai-ui's `check_content_rules.py` on the
+7. If available, run muse-ai-ui's `check_content_rules.py` on the
    page: 0 errors.
-9. `cleardemo`, then `stats` readback: back to honest zeros.
+8. `cleardemo`, then `libraryreport` readback: back to honest zeros.
+9. v0.3 additions (see the v0.3 section at the end of `SPEC.md`):
+   editing persists, `importjson` keeps every field, search filters
+   work, the graph is interactive, health findings are fixable, purge
+   confirms and snapshots.
+10. v0.4 / v0.5 (see the v0.5 note at the end of `SPEC.md`): no Today /
+    Inbox / Review pages exist (v0.6 adds the 双链 tab on top of the two
+    tabs below); alias, heading, block and embed links resolve;
+    backlinks are grouped per source;
+    unlinked mentions and potential links can be linked one at a time;
+    rename shows the link-update dialog.
+11. v0.6 (see the v0.6 section at the end of `SPEC.md`): the tab bar and
+    sidebar have three tabs — 笔记, 双链, 问答; the 双链 tab shows the
+    summary line and every note's outgoing / backlink counts; opening
+    a row shows outgoing links, backlinks, unlinked mentions, potential
+    links and association suggestions (no outline there, outline still
+    in the note sheet); tapping a link inside that page switches to
+    that note's view; no horizontal overflow at 390px.
+12. v0.7 (see the v0.7 section at the end of `SPEC.md`): new cards written
+    with `addnote({..., status: "inbox"})` show up on the 待整理 page
+    (sidebar tool badge / notes action row / command palette) and not in
+    the notes list, links page, graph, health or topic counts; 整理 opens
+    the editor with 确认入库 and moves the card to active; 删除 moves it to
+    trash and 恢复 sends it back to the inbox; batch select works;
+    新建 opens a blank sheet and creates nothing until save (default topic
+    未分类); the header has no second + button; the tag row drops topics
+    and all-covering tags; no horizontal overflow at 390px, dark mode clean.
 
 Report the checklist results to the owner with the Space card. If any
 item fails, fix and re-run; do not present a half-built Space as done.

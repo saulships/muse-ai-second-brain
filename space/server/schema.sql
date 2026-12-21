@@ -19,7 +19,13 @@ CREATE TABLE notes (
   last_checked_at TEXT,
   next_review_at TEXT NOT NULL,
   review_count   INTEGER NOT NULL DEFAULT 0,
-  lapses         INTEGER NOT NULL DEFAULT 0
+  lapses         INTEGER NOT NULL DEFAULT 0,
+  reuse_count    INTEGER NOT NULL DEFAULT 0,
+  -- v0.3: typed links and dismissed suggestions were part of the model
+  -- but had no column, so a real Space silently lost them.
+  links            TEXT NOT NULL DEFAULT '[]',   -- JSON [{target, type}]
+  dismissed_links  TEXT NOT NULL DEFAULT '[]',   -- JSON array of titles
+  extra            TEXT NOT NULL DEFAULT '{}'    -- fields preserved from imports
 );
 
 CREATE TABLE review_attempts (
@@ -37,5 +43,7 @@ CREATE TABLE use_events (
 );
 
 CREATE INDEX idx_notes_status ON notes(status);
+CREATE INDEX idx_notes_topic ON notes(topic);
 CREATE INDEX idx_notes_next_review ON notes(next_review_at);
 CREATE INDEX idx_use_events_used_at ON use_events(used_at);
+CREATE INDEX idx_review_attempts_note ON review_attempts(note_id);

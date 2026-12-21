@@ -4,8 +4,8 @@
 
 [简体中文](README.zh-CN.md)
 
-<p><img src="assets/screenshot-today.png" width="240" alt="Today"> <img src="assets/screenshot-note.png" width="240" alt="Note detail"> <img src="assets/screenshot-review.png" width="240" alt="Review"></p>
-Most knowledge-base templates ship empty folders and wait for you to fill them. This one ships a working Space plus the instructions your Muse needs to rebuild it in your account — then populate it from what your Muse already knows about you: your goals, projects, materials, and preferences, turned into evidence cards you can search by symptom, review before you forget, and reuse in real work.
+<p><img src="assets/screenshot-note.png" width="240" alt="Note detail"></p>
+Most knowledge-base templates ship empty folders and wait for you to fill them. This one ships a working Space plus the instructions your Muse needs to rebuild it in your account — then populate it from what your Muse already knows about you: your goals, projects, materials, and preferences, turned into evidence cards you can search by symptom, follow through wikilinks, and reuse in real work.
 
 ## How to install
 
@@ -17,16 +17,23 @@ Your Muse will review the code (no network calls, no secrets, no dependencies), 
 
 ## What you get
 
-- **Today** — real counts (due reviews, inbox, stale notes, reuse in the last 7 days), symptom search, quick capture.
-- **Inbox** — paste anything; rule-based suggestions for title / topic / tags / links; nothing enters the library until you confirm.
-- **Notes** — symptom search with alias expansion, hit reasons and highlighting; topic / tag / favorite filters; `[[wikilinks]]`, backlinks, graph; trash with restore; Markdown and JSON import/export round-trip.
-- **Review** — recall first, reveal second; three-grade scheduling (1d / 3d / 7d+); mistake list.
-- **Ask** — answers only from your own notes, with numbered excerpts and sources; refuses when there is no evidence. No external API key.
+- **Knowledge graph (v0.9, Obsidian-aligned)** — Still Canvas2D + Web Worker (no PIXI, WebGL2 or WASM). Graph edges come only from wiki links and embeds; targets resolve by vault path (case-insensitive, optional `.md`, `./` and `../` relative paths, same-folder then shortest-path tie-break). Node radii use Obsidian's `max(8, min(3 * sqrt(weight + 1), 30))` — hop weights locally, degree globally; an A↔B pair draws one line; `showOrphans:false` also removes an isolated local focus; filters and jump depth update through `setData()` without rebuilding the canvas or resetting positions. The note sheet's 局部图谱 has five independent switches (forward, backward, neighbour interlinks, orphans, unresolved). Force simulation parameters match Obsidian's sim.js; a collapsible 力学 panel tunes them live. Unresolved links render as dashed hollow nodes.
+- **Pending inbox (v0.8.3)** — Muse writes new cards with `addnote({..., status: "inbox"})`; they wait on the top-level 待整理 tab (sidebar group, bottom tab bar with a count badge, command palette) and stay out of the active library, graph, health and topic counts. Each card shows a snippet, chips, source and how many existing notes it cites via `[[...]]`; confirm one (or a batch) with 整理 / 确认入库, or delete to trash and restore back to the inbox. 新建 opens a blank draft sheet and only writes on save (default topic 未分类); the duplicate header + button is gone, and the tag row no longer repeats topics or all-covering tags.
+- **Unified UI (v0.6.1)** — one control scale for buttons, inputs, selects and chips (custom select arrow); rebuilt secondary menus (`[[` picker clamped to the editor, hover preview, rename dialog, grouped command palette); custom scrollbars in light and dark; top back bar on every sub-page; graph labels avoid collisions instead of piling up, and the layout holds together on phone-sized canvases.
+- **Links** — the whole-library view lives in the Knowledge graph (edges and unresolved nodes) and Health check (broken links with one-tap create); each note sheet keeps its outgoing links, grouped backlinks, unlinked mentions, potential links and association suggestions.
+- **Wikilinks (v0.4, matched against desktop Obsidian 1.15.1)** — `[[Target]]`, `[[Target|alias]]`, `[[Target#Heading]]`, `[[Target#^block]]` and `![[embed]]`; outgoing-links pane with target folder and context; backlinks grouped by source note with one card per mention, highlighted mention, filter / sort / show-more-context; "mentions of this file" and "potential links in this note" sections that link one mention at a time; hover preview; fuzzy `[[` picker with keyboard navigation and `[[Note#` heading mode; rename pops the "更新链接" dialog (always / once / never); clicking a dead link creates the note.
+- **Notes** — BM25 search with alias expansion, hit reasons, snippets and highlighting; `tag:` `topic:` `is:star|orphan|stale|empty` filters; topic / tag / favorite chips; `[[wikilinks]]`, backlinks, unlinked mentions turned into links in one tap, typed links and association suggestions; rendered Markdown; full editing; trash with restore.
+- **Graph** — draggable, pannable, zoomable; coloured by topic; hollow orphans; dashed unresolved nodes; 1–5 hop local graphs with five switches.
+- **Health** — orphans, broken links, untagged, empty, stale, near-duplicates; every finding has a one-tap fix.
+- **Ask** — answers only from your own notes, with clickable numbered excerpts and sources; refuses when there is no evidence. No external API key.
+- **Data & backup** — JSON/Markdown import and export, snapshots with restore, library report; legacy fields are mapped, unknown fields are preserved.
 - **Demo data** — 8 generic example notes, imported manually, clearly marked, clearable in one tap. An empty library is honestly empty.
+
+The navigation has four tabs — Notes, Knowledge graph, Pending inbox and Health check — and opens straight into the Notes list. Ask stays a sub-page of Notes (the 问答 button in the notes action row or the command palette; a back bar returns to Notes). The sidebar Tools group holds Data & backup and Trash; both open as sub-pages with a back bar.
 
 ## Design idea: the evidence-card loop
 
-Capture in the moment → evidence card (verbatim text + source + recall question) → find it by symptom, not by folder → check the original → review the mistakes → confirm reuse. The north-star metric: of your last ten real deliverables, how many used evidence older than seven days? Reuse only counts when you confirm it.
+Capture in the moment → evidence card (verbatim text + source) → find it by symptom, not by folder → check the original → follow its wikilinks → confirm reuse. The north-star metric: of your last ten real deliverables, how many used evidence older than seven days? Reuse only counts when you confirm it.
 
 ## Repository layout
 
@@ -36,12 +43,21 @@ Capture in the moment → evidence card (verbatim text + source + recall questio
 | `INSTALL.md` | Step-by-step build instructions for the receiving Muse |
 | `SEED-FROM-MEMORY.md` | How your Muse turns your memory into evidence cards — with consent gates |
 | `space/` | Reference implementation: client UI, core logic, server actions, schema |
+| `space/js/graph.js` | Interactive knowledge graph (Canvas2D + Worker, no dependencies) |
+| `space/js/graph-worker.js` | Force-simulation worker (same parameters as Obsidian sim.js) |
 | `space/demo/` | 8 generic demo notes |
-| `tests/` | Core logic and action tests (`npm test`) |
+| `scripts/` | `serve.js` local preview, `verify-data.js` data check, `check-css-sync.js` |
+| `tests/` | Core logic and action tests (`npm test`, 84 checks) |
 
 ## Preview without Muse
 
-Live preview: https://saulships.github.io/muse-ai-second-brain/ — or open `space/index.html` locally (serve the repo root, e.g. `python3 -m http.server`). The reference build stores data in `localStorage`; the real Space stores it server-side through the published actions.
+```
+node scripts/serve.js      # then open http://127.0.0.1:4173/space/
+npm run verify:data        # proves data/notes.json imports without losing a field
+npm test                   # 84 checks
+```
+
+Live preview: https://saulships.github.io/muse-ai-second-brain/. The reference build stores data in `localStorage`; the real Space stores it server-side through the published actions. `data/notes.json` in the repo root can be imported in one tap from the Data & backup page.
 
 ## UI
 
