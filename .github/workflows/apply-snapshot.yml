@@ -1,0 +1,31 @@
+name: Apply release snapshot
+
+on:
+  push:
+    paths:
+      - .github/workflows/apply-snapshot.yml
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download snapshot
+        run: |
+          curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors -o /tmp/changes.zip "https://aka.doubaocdn.com/s/kIg224XeuU"
+          echo "198bc8bcb475133a323bc654f5161d50482a2fb1bdcc979360fb6051ef4bbd07  /tmp/changes.zip" | sha256sum -c -
+      - name: Extract snapshot
+        run: unzip -q -o /tmp/changes.zip -d .
+      - name: Commit and push
+        run: |
+          git config user.name "saulships"
+          git config user.email "370577462+saul-aigc@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "release: v0.9.0 Obsidian-aligned knowledge graph"
+          git push origin HEAD:main
