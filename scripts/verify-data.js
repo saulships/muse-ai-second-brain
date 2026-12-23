@@ -1,5 +1,5 @@
 /*
- * Data safety check for the real library in data/notes.json.
+ * Data safety check for the synthetic fixture in tests/fixtures/library.json.
  * Run: node scripts/verify-data.js
  * Fails loudly (exit 1) if a single card or field would be lost by the
  * v0.3 import path. Nothing is written; the source file is only read.
@@ -9,7 +9,7 @@ const fs = require("fs");
 const path = require("path");
 const core = require("../space/js/core.js");
 
-const src = path.join(__dirname, "..", "data", "notes.json");
+const src = path.join(__dirname, "..", "tests", "fixtures", "library.json");
 const raw = JSON.parse(fs.readFileSync(src, "utf8"));
 const notes = Array.isArray(raw) ? raw : raw.notes || [];
 

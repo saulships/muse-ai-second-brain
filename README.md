@@ -112,11 +112,11 @@ Capture in the moment → evidence card (verbatim text + source) → find it by 
 
 ```
 node scripts/serve.js      # then open http://127.0.0.1:4173/space/
-npm run verify:data        # proves data/notes.json imports without losing a field
+npm run verify:data        # proves the synthetic test fixture imports without losing a field
 npm test                   # 84 checks
 ```
 
-Live preview: https://saulships.github.io/muse-ai-second-brain/. The reference build stores data in `localStorage`; the real Space stores it server-side through the published actions. `data/notes.json` in the repo root can be imported in one tap from the Data & backup page.
+Live preview: https://saulships.github.io/muse-ai-second-brain/. The reference build stores data in `localStorage`; the real Space stores it server-side through the published actions. The bundled demo notes can be imported in one tap from the Data & backup page; no personal data ships in this repo.
 
 ## UI
 

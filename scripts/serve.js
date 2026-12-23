@@ -2,7 +2,7 @@
 /*
  * Zero-dependency preview server for the reference client.
  * Serves the repository root so that space/index.html can read
- * ../data/notes.json (the "导入 data/notes.json" button).
+ * demo/demo-notes.json (the "导入示例数据" button).
  *
  *   node scripts/serve.js            # http://127.0.0.1:4173/space/
  *   node scripts/serve.js 8080       # custom port

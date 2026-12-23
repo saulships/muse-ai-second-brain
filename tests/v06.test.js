@@ -1,7 +1,7 @@
 "use strict";
 /* v0.6 acceptance tests: the 双链 page index — whole-library link report,
    per-note neighborhoods (out / in / mentions), broken targets, typed links,
-   orphans, and the published linkreport action on the real 58-card library. */
+   orphans, and the published linkreport action on the synthetic 58-card fixture. */
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
@@ -13,7 +13,7 @@ function ok(name, fn) { fn(); passed++; console.log("ok - " + name); }
 const root = path.join(__dirname, "..");
 
 function loadReal() {
-  const raw = JSON.parse(fs.readFileSync(path.join(root, "data", "notes.json"), "utf8"));
+  const raw = JSON.parse(fs.readFileSync(path.join(root, "tests", "fixtures", "library.json"), "utf8"));
   return (raw.notes || raw).map((n) => core.normalizeIncoming(n));
 }
 
@@ -56,7 +56,7 @@ ok("link report counts out, in, mentions, broken targets and orphans", () => {
   assert.strictEqual(r2.per.c, undefined);
 });
 
-ok("link report on the real 58-card library", () => {
+ok("link report on the synthetic 58-card fixture", () => {
   const notes = loadReal();
   const r = core.linkReport(notes);
   assert.strictEqual(r.notes, 58);
@@ -64,16 +64,16 @@ ok("link report on the real 58-card library", () => {
   assert.strictEqual(r.broken.length, 0);
   assert.strictEqual(r.covered, 57);
   assert.strictEqual(r.orphans.length, 1);
-  assert.strictEqual(r.orphans[0].title, "期末总览 · 八门范围清单（标红版）");
+  assert.strictEqual(r.orphans[0].title, "示例总览 · 孤立卡");
   assert.strictEqual(Object.keys(r.per).length, 58);
   const byTitle = {};
   notes.forEach((n) => { byTitle[n.title] = n; });
-  const hub = r.per[byTitle["Linux · 三、基础命令"].id];
+  const hub = r.per[byTitle["Linux · 示例枢纽"].id];
   assert.strictEqual(hub.outN, 1);
   assert.strictEqual(hub.inN, 2);
-  assert.ok(hub.inSources.includes("Linux · 上机模拟45分钟"));
-  assert.ok(hub.inSources.includes("Linux · 二、文件系统与路径"));
-  const src = r.per[byTitle["Linux · 上机模拟45分钟"].id];
+  assert.ok(hub.inSources.includes("Linux · 示例来源甲"));
+  assert.ok(hub.inSources.includes("Linux · 示例来源乙"));
+  const src = r.per[byTitle["Linux · 示例来源甲"].id];
   assert.strictEqual(src.outN, 3);
   assert.strictEqual(src.inN, 0);
 });
@@ -84,7 +84,7 @@ ok("linkreport action agrees with notedetail and drops trash", () => {
   const r = a.linkreport();
   assert.strictEqual(r.notes, 58);
   assert.strictEqual(r.links, 74);
-  const hub = store.notes.find((n) => n.title === "Linux · 三、基础命令");
+  const hub = store.notes.find((n) => n.title === "Linux · 示例枢纽");
   const d = a.notedetail({ id: hub.id });
   assert.strictEqual(r.per[hub.id].inN, d.backlinks.length);
   let mentions = 0;
@@ -92,7 +92,7 @@ ok("linkreport action agrees with notedetail and drops trash", () => {
   assert.strictEqual(r.per[hub.id].inMentions, mentions);
   assert.strictEqual(r.per[hub.id].out.length, d.links.length);
 
-  const moved = store.notes.find((n) => n.title === "Linux · 上机模拟45分钟");
+  const moved = store.notes.find((n) => n.title === "Linux · 示例来源甲");
   moved.status = "trash";
   const r2 = a.linkreport();
   assert.strictEqual(r2.notes, 57);

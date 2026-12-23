@@ -22,10 +22,8 @@ jobs:
 
       - name: Assemble preview site
         run: |
-          mkdir -p _site/data
           cp index.html _site/index.html
           cp -r space _site/space
-          cp data/notes.json _site/data/notes.json
           touch _site/.nojekyll
 
       - uses: actions/configure-pages@v5

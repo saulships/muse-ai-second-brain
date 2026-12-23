@@ -117,12 +117,12 @@ npm test                # 核心与 actions 测试
 
 ```
 node scripts/serve.js      # 然后打开 http://127.0.0.1:4173/space/
-npm run verify:data        # 校验 data/notes.json 导入后不丢任何字段
+npm run verify:data        # 校验合成测试夹具导入后不丢任何字段
 npm test                   # 84 项测试
 ```
 
 参考版数据存在浏览器本地；正式空间走 server actions 存服务端。仓库根目录的
-`data/notes.json` 可在「数据与备份」页一键导入。
+随包示例数据可在「数据与备份」页一键导入；本仓库不包含任何个人数据。
 
 ## 界面
 

@@ -52,8 +52,8 @@ ok("import never collides with an existing id and dedupes by title", () => {
   assert.notStrictEqual(res.added[0].id, "note_1");
 });
 
-ok("the real 58-card library imports whole", () => {
-  const raw = JSON.parse(fs.readFileSync(path.join(root, "data", "notes.json"), "utf8"));
+ok("the synthetic 58-card fixture imports whole", () => {
+  const raw = JSON.parse(fs.readFileSync(path.join(root, "tests", "fixtures", "library.json"), "utf8"));
   const res = core.importJSON(JSON.stringify(raw), []);
   assert.strictEqual(res.added.length, 58);
   assert.strictEqual(res.skipped, 0);
@@ -64,20 +64,20 @@ ok("the real 58-card library imports whole", () => {
 ok("search syntax: tag:, -tag:, is:star, limit", () => {
   const notes = [
     core.createNote({
-      title: "Linux 进程", body: "进程调度", tags: ["期末"], topic: "Linux",
+      title: "Linux 进程", body: "进程调度", tags: ["示例"], topic: "Linux",
       question: "q", favorite: true,
       nextReviewAt: new Date(Date.now() - 1000).toISOString()
     }),
-    core.createNote({ title: "马原 矛盾", body: "主要矛盾", tags: ["期末"], topic: "马原" }),
+    core.createNote({ title: "示例 矛盾", body: "主要矛盾", tags: ["示例"], topic: "哲学示例" }),
     core.createNote({ title: "孤立卡", body: "没有标签", tags: [], topic: "Inbox" })
   ];
   assert.strictEqual(core.searchAdvanced(notes, "is:star").length, 1);
-  assert.strictEqual(core.searchAdvanced(notes, "tag:期末").length, 2);
-  assert.strictEqual(core.searchAdvanced(notes, "-tag:期末").length, 1);
-  assert.strictEqual(core.searchAdvanced(notes, "topic:马原").length, 1);
+  assert.strictEqual(core.searchAdvanced(notes, "tag:示例").length, 2);
+  assert.strictEqual(core.searchAdvanced(notes, "-tag:示例").length, 1);
+  assert.strictEqual(core.searchAdvanced(notes, "topic:哲学示例").length, 1);
   assert.strictEqual(core.searchAdvanced(notes, "", { limit: 2 }).length, 2);
   const hit = core.searchAdvanced(notes, "矛盾")[0];
-  assert.strictEqual(hit.note.title, "马原 矛盾");
+  assert.strictEqual(hit.note.title, "示例 矛盾");
   assert.ok(hit.reasons.length > 0);
   assert.ok(hit.snippet.includes("矛盾"));
   assert.ok(hit.terms.length > 0);

@@ -136,7 +136,7 @@ ok("fuzzy match ranks substring first and returns highlight ranges", () => {
   assert.strictEqual(core.fuzzyMatch("xyz", "abc"), null);
 
   const notes = [
-    core.createNote({ id: "1", title: "Linux · 三、基础命令", topic: "Linux" }),
+    core.createNote({ id: "1", title: "Linux · 示例枢纽", topic: "Linux" }),
     core.createNote({ id: "2", title: "数据结构第04章_栈和stack", topic: "数据结构" }),
     core.createNote({ id: "3", title: "栈和队列", topic: "数据结构" })
   ];
@@ -215,8 +215,8 @@ ok("server actions expose the v0.4 link surface", () => {
   assert.ok(src.body.includes("[[目标二]]"));
 });
 
-ok("the real 58-card library still parses and every link resolves", () => {
-  const raw = JSON.parse(fs.readFileSync(path.join(root, "data", "notes.json"), "utf8"));
+ok("the synthetic 58-card fixture still parses and every link resolves", () => {
+  const raw = JSON.parse(fs.readFileSync(path.join(root, "tests", "fixtures", "library.json"), "utf8"));
   const notes = (raw.notes || raw).map((n) => core.normalizeIncoming(n));
   assert.strictEqual(notes.length, 58);
   const titles = new Set(notes.map((n) => n.title));

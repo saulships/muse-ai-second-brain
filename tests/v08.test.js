@@ -241,8 +241,8 @@ ok("rendering stack stays lightweight: Canvas2D + Worker, no PIXI/WebGL/WASM", (
     app.includes("showOrphans: a.showOrphans"), "local adapter forwards every graph option");
 });
 
-ok("real 58-card library: global graph has unresolved-aware defaults and local hub is intact", () => {
-  const raw = JSON.parse(read("data/notes.json"));
+ok("synthetic 58-card fixture: global graph has unresolved-aware defaults and local hub is intact", () => {
+  const raw = JSON.parse(read("tests/fixtures/library.json"));
   const notes = (raw.notes || raw).map((n) => core.normalizeIncoming(n));
   const g = core.graphData(notes, {});
   assert.strictEqual(g.nodes.length, 58);

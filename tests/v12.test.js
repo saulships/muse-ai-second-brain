@@ -87,8 +87,8 @@ ok("showOrphans:false removes an isolated local focus and missing-focus stub", (
   assert.strictEqual(keepStub.nodes[0].weight, 30);
 });
 
-ok("real 58-card library: 74 directed links collapse to 71 drawn node pairs", () => {
-  const raw = JSON.parse(read("data/notes.json"));
+ok("synthetic 58-card fixture: 74 directed links collapse to 71 drawn node pairs", () => {
+  const raw = JSON.parse(read("tests/fixtures/library.json"));
   const notes = (raw.notes || raw).map((n) => core.normalizeIncoming(n));
   const g = core.graphData(notes, {});
   assert.strictEqual(g.nodes.length, 58);

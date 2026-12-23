@@ -15,7 +15,7 @@ function ok(name, fn) { fn(); passed++; console.log("ok - " + name); }
 const root = path.join(__dirname, "..");
 
 function loadReal() {
-  const raw = JSON.parse(fs.readFileSync(path.join(root, "data", "notes.json"), "utf8"));
+  const raw = JSON.parse(fs.readFileSync(path.join(root, "tests", "fixtures", "library.json"), "utf8"));
   return (raw.notes || raw).map((n) => core.normalizeIncoming(n));
 }
 
@@ -77,7 +77,7 @@ ok("actions: inbox → active, delete → trash → restore back to inbox", () =
   assert.strictEqual(before.inbox, 0);
 
   const card = a.addnote({
-    title: "Muse · 待确认卡", body: "关联 [[Linux · 三、基础命令]]", status: "inbox"
+    title: "Muse · 待确认卡", body: "关联 [[Linux · 示例枢纽]]", status: "inbox"
   });
   assert.strictEqual(card.status, "inbox");
   assert.strictEqual(card.topic, "未分类");
@@ -94,7 +94,7 @@ ok("actions: inbox → active, delete → trash → restore back to inbox", () =
   assert.strictEqual(a.listtopics().every((t) => t.name !== "未分类"), true);
   assert.strictEqual(a.notedetail({ id: card.id }).links[0].exists, true); // detail of the draft still resolves active titles
   assert.strictEqual(a.linkpreview({ title: "Muse · 待确认卡" }), null);
-  const hub = store.notes.find((n) => n.title === "Linux · 三、基础命令");
+  const hub = store.notes.find((n) => n.title === "Linux · 示例枢纽");
   assert.strictEqual(a.backlinks({ id: hub.id }).some((b) => b.noteId === card.id), false);
 
   // arbitrary status values are refused
@@ -137,7 +137,7 @@ ok("actions: inbox → active, delete → trash → restore back to inbox", () =
   assert.strictEqual(card.status, "active");
 });
 
-ok("real 58-card library is untouched by the inbox rules", () => {
+ok("synthetic 58-card fixture is untouched by the inbox rules", () => {
   const notes = loadReal();
   assert.strictEqual(notes.filter((n) => n.status === "active").length, 58);
   assert.strictEqual(notes.filter((n) => n.status === "inbox").length, 0);

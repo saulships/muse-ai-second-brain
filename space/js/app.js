@@ -1317,7 +1317,7 @@
       '<div class="sb-row-actions">' +
       '<label class="sb-btn sb-filebtn">' + ICONS.upload + '选择本地文件' +
       '<input type="file" id="file-import" accept=".json,.md,.markdown" hidden></label>' +
-      '<button class="sb-btn sb-btn-primary" id="btn-import-data">导入 data/notes.json</button>' +
+      '<button class="sb-btn sb-btn-primary" id="btn-import-data">导入示例数据</button>' +
       '<button class="sb-btn" id="btn-demo">导入示例</button>' +
       (rep.demo ? '<button class="sb-btn" id="btn-clear-demo">清空示例</button>' : "") +
       "</div></div>" +
@@ -1341,8 +1341,8 @@
 
     bindBack();
     document.getElementById("btn-import-data").addEventListener("click", function () {
-      fetch("../data/notes.json").then(function (r) {
-        if (!r.ok) throw new Error("找不到 data/notes.json");
+      fetch("demo/demo-notes.json").then(function (r) {
+        if (!r.ok) throw new Error("找不到示例数据");
         return r.text();
       }).then(function (text) {
         var res = actions.importjson({ json: text });
@@ -2430,12 +2430,12 @@
     try { fresh = !localStorage.getItem(KEY) && !store.notes.length; }
     catch (e) { return; }
     if (!fresh) return;
-    fetch("../data/notes.json").then(function (r) {
+    fetch("demo/demo-notes.json").then(function (r) {
       if (!r.ok) throw new Error("no bundled data");
       return r.text();
     }).then(function (text) {
       var res = actions.importjson({ json: text });
-      toast("已自动导入 " + res.added + " 张卡（data/notes.json）");
+      toast("已自动导入 " + res.added + " 张示例卡");
       render();
     }).catch(function () {
       toast("没有读到随包数据。直接双击打开时浏览器不允许读本地文件，请用「数据与备份」里的文件导入，或运行 npm run serve。");

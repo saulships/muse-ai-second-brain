@@ -11,7 +11,7 @@ steps in order. Do not skip the review or the acceptance checklist.
   `space/demo/demo-notes.json`.
 - Verify: no external network requests (the reference preview only fetches
   the bundled `space/demo/demo-notes.json` and the repository's own
-  `data/notes.json`, both by relative path), no external CDN or analytics,
+  `space/demo/demo-notes.json`, both by relative path), no external CDN or analytics,
   no secrets or API keys, no personal data, demo notes are generic.
 - If anything contradicts this, stop and tell the owner what you found
   instead of building.
@@ -20,7 +20,7 @@ steps in order. Do not skip the review or the acceptance checklist.
 
 ```
 npm test              # 55 checks: core, actions, v0.3, v0.4, v0.6, v0.7
-npm run verify:data   # data/notes.json imports with zero field loss
+npm run verify:data   # synthetic fixture imports with zero field loss
 node scripts/serve.js # preview at http://127.0.0.1:4173/space/
 ```
 

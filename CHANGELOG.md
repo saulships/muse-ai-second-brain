@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Removed
+- 移除随包的个人库数据 `data/notes.json`：模板不再包含任何真实个人卡片。首次打开与「导入示例数据」改用 `space/demo/demo-notes.json` 的 8 条示例；测试与 `verify:data` 改用合成夹具 `tests/fixtures/library.json`（58 张合成卡、74 条双链）；`.gitignore` 忽略 `data/notes.json` 防误提交。
+
 ## [0.9.0] — 2026-12-21
 
 知识图谱按 Obsidian 原码口径对齐：链接数据、路径解析、局部节点大小、双向边绘制、孤立节点过滤和增量更新全部改齐。58 张真实卡与数据模型不动。

@@ -6,3 +6,5 @@ node_modules/
 !.env.example
 dist/
 coverage/
+# personal library export — never commit
+data/notes.json
