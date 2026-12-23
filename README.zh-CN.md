@@ -1,11 +1,70 @@
+<div align="center">
+
 # muse-ai-second-brain
 
-**给 Muse 的第二大脑空间模板——把这个仓库发给你的 Muse，它会把空间建好，并按你的记忆灌装内容。**
+**给 Muse 的第二大脑空间模板——把这个仓库发给你的 Muse，它把空间建好，再按你的记忆灌装内容。**
 
-[English](README.md)
+[English](README.md) · [在线预览](https://saulships.github.io/muse-ai-second-brain/) · [安装说明](INSTALL.md)
 
-<p><img src="assets/screenshot-note.png" width="240" alt="Note detail"></p>
-多数知识库模板只给空文件夹，等你自己填。这个仓库给的是一个能用的空间，加上你的 Muse 在你的账号里一比一重建它所需的全部说明——然后按它已经了解的你来灌装：你的目标、项目、材料和偏好，切成证据卡，可以按症状搜、顺着双链找到相关卡片、在真实工作里复用。
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/saulships/muse-ai-second-brain)](https://github.com/saulships/muse-ai-second-brain/releases)
+[![CI](https://github.com/saulships/muse-ai-second-brain/actions/workflows/ci.yml/badge.svg)](https://github.com/saulships/muse-ai-second-brain/actions/workflows/ci.yml)
+[![Pages](https://github.com/saulships/muse-ai-second-brain/actions/workflows/pages.yml/badge.svg)](https://saulships.github.io/muse-ai-second-brain/)
+
+<img src="assets/screenshot-notes.png" width="200" alt="笔记">
+<img src="assets/screenshot-graph.png" width="200" alt="知识图谱">
+<img src="assets/screenshot-inbox.png" width="200" alt="待整理">
+<img src="assets/screenshot-ask.png" width="200" alt="问答查证">
+
+</div>
+
+多数知识库模板只给空文件夹，等你自己填。这个仓库给的是一个能用的空间，加上你的 Muse 在你的账号里一比一重建它所需的全部说明——然后按它已经了解的你来灌装：目标、项目、材料和偏好，切成证据卡，可以按症状搜、顺着双链找到相关卡片、在真实工作里复用。
+
+## 快速开始
+
+把这一句发给你的 Muse：
+
+> 读 https://github.com/saulships/muse-ai-second-brain，按它给我建这个第二大脑空间，再按 SEED-FROM-MEMORY.md 用我的记忆灌装。
+
+你的 Muse 会先审查代码（无网络请求、无密钥、无依赖），按 `SPEC.md` + `space/` 建全栈空间、跑完 `INSTALL.md` 的验收清单，最后才问你可以从记忆里导入什么。敏感内容未经你确认绝不导入。
+
+手边没有 Muse？[打开在线预览](https://saulships.github.io/muse-ai-second-brain/)，或本地运行：
+
+```bash
+node scripts/serve.js   # 然后打开 http://127.0.0.1:4173/space/
+npm test                # 核心与 actions 测试
+```
+
+## 功能
+
+| | |
+| --- | --- |
+| **知识图谱** | 按 Obsidian 对齐的力导向图谱（Canvas2D + Web Worker，零依赖）：双链连线、未解析虚线节点、1–5 跳局部图谱、领域配色、力学面板实时调参 |
+| **双链与反链** | `[[目标]]`、别名、标题、块引用、嵌入；反链分组、未链接提及、改名同步更新链接、点断链直接建笔记 |
+| **待整理** | Muse 新写的卡先等你确认，确认后才进笔记库、图谱和计数 |
+| **问答查证** | 只用你自己的笔记回答，带编号摘录和可点出处；没有依据就明说没有 |
+| **知识体检** | 孤立、断链、无标签、过期、近重复——每项都有一键修复 |
+| **搜索** | BM25 检索含别名扩展、命中原因与片段；`tag:` / `topic:` / `is:` 过滤语法 |
+| **数据与备份** | JSON/Markdown 导入导出、快照恢复、回收站恢复 |
+| **按记忆灌装** | `SEED-FROM-MEMORY.md` 把 Muse 了解的你切成证据卡，敏感内容先经你确认 |
+
+## 设计理念
+
+当场捕获 → 证据卡（原文 + 来源）→ 按症状找、不按文件夹找 → 核对原文 → 顺双链扩展 → 确认复用。北极星指标：最近十件真实交付里，有几件用到了七天前的证据？
+
+## 仓库结构
+
+| 路径 | 内容 |
+| --- | --- |
+| `SPEC.md` | 空间完整规格：数据模型、actions、页面、界面数字、验收清单 |
+| `INSTALL.md` | 给接收方 Muse 的逐步搭建说明 |
+| `SEED-FROM-MEMORY.md` | 如何把记忆切成证据卡——含确认关口 |
+| `space/` | 参考实现：前端界面、核心逻辑、服务端 actions、数据结构 |
+| `space/demo/` | 8 条通用示例笔记，明确标记、一键清空 |
+| `scripts/` · `tests/` | 本地预览、数据校验、核心与 actions 测试 |
+
+<details>
+<summary><b>功能细节与版本记录</b></summary>
 
 ## 怎么安装
 
@@ -72,3 +131,13 @@ npm test                   # 84 项测试
 ## 许可与声明
 
 MIT © saulships。非官方社区项目，与 Meta 无隶属或背书关系；仓库不含 Meta 品牌素材。见 `NOTICE.md`。
+
+</details>
+
+## 参与贡献
+
+欢迎提 Issue 和 PR，见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+## 许可
+
+MIT © saulships。非官方社区项目，与 Meta 无关联、未获其背书。见 [NOTICE.md](NOTICE.md)。

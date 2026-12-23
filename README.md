@@ -1,11 +1,70 @@
+<div align="center">
+
 # muse-ai-second-brain
 
 **A second-brain Space template for Muse — send this repo to your Muse, it builds the Space and seeds it from your memory.**
 
-[简体中文](README.zh-CN.md)
+[简体中文](README.zh-CN.md) · [Live preview](https://saulships.github.io/muse-ai-second-brain/) · [Install guide](INSTALL.md)
 
-<p><img src="assets/screenshot-note.png" width="240" alt="Note detail"></p>
-Most knowledge-base templates ship empty folders and wait for you to fill them. This one ships a working Space plus the instructions your Muse needs to rebuild it in your account — then populate it from what your Muse already knows about you: your goals, projects, materials, and preferences, turned into evidence cards you can search by symptom, follow through wikilinks, and reuse in real work.
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/saulships/muse-ai-second-brain)](https://github.com/saulships/muse-ai-second-brain/releases)
+[![CI](https://github.com/saulships/muse-ai-second-brain/actions/workflows/ci.yml/badge.svg)](https://github.com/saulships/muse-ai-second-brain/actions/workflows/ci.yml)
+[![Pages](https://github.com/saulships/muse-ai-second-brain/actions/workflows/pages.yml/badge.svg)](https://saulships.github.io/muse-ai-second-brain/)
+
+<img src="assets/screenshot-notes.png" width="200" alt="Notes">
+<img src="assets/screenshot-graph.png" width="200" alt="Knowledge graph">
+<img src="assets/screenshot-inbox.png" width="200" alt="Pending inbox">
+<img src="assets/screenshot-ask.png" width="200" alt="Ask with sources">
+
+</div>
+
+Most knowledge-base templates ship empty folders and wait for you to fill them. This one ships a working Space plus everything your Muse needs to rebuild it in your account — then populate it from what your Muse already knows about you: goals, projects, materials and preferences, turned into evidence cards you can search by symptom, follow through wikilinks, and reuse in real work.
+
+## Quick start
+
+Send your Muse this one line:
+
+> Read https://github.com/saulships/muse-ai-second-brain and build me this second-brain Space, then seed it from my memory following SEED-FROM-MEMORY.md.
+
+Your Muse reviews the code first (no network calls, no secrets, no dependencies), builds the full-stack Space from `SPEC.md` + `space/`, runs the acceptance checklist in `INSTALL.md`, and only then asks what it may seed from your memory. Sensitive material is never imported without your confirmation.
+
+No Muse handy? [Open the live preview](https://saulships.github.io/muse-ai-second-brain/) or run it locally:
+
+```bash
+node scripts/serve.js   # then open http://127.0.0.1:4173/space/
+npm test                # core + action tests
+```
+
+## Features
+
+| | |
+| --- | --- |
+| **Knowledge graph** | Obsidian-aligned force graph (Canvas2D + Web Worker, zero dependencies): wikilink edges, unresolved dashed nodes, 1–5 hop local graphs, topic colours, live physics panel |
+| **Wikilinks & backlinks** | `[[Target]]`, aliases, headings, block refs, embeds; grouped backlinks, unlinked mentions, rename with link update, click a dead link to create it |
+| **Pending inbox** | Cards your Muse writes wait for your confirmation before joining the library, graph and counts |
+| **Ask, with receipts** | Answers only from your own notes, with numbered excerpts and clickable sources; refuses when there is no evidence |
+| **Health check** | Orphans, broken links, untagged, stale and near-duplicates — every finding has a one-tap fix |
+| **Search** | BM25 with alias expansion, hit reasons and snippets; `tag:` / `topic:` / `is:` filters |
+| **Data & backup** | JSON/Markdown import & export, snapshots with restore, trash with restore |
+| **Seeded from memory** | `SEED-FROM-MEMORY.md` turns what your Muse knows into evidence cards, behind consent gates |
+
+## How it works
+
+Capture in the moment → evidence card (verbatim text + source) → find it by symptom, not by folder → check the original → follow its wikilinks → confirm reuse. The north-star metric: of your last ten real deliverables, how many used evidence older than seven days?
+
+## Repository layout
+
+| Path | What it is |
+| --- | --- |
+| `SPEC.md` | Complete Space specification: data model, actions, pages, UI numbers, acceptance checklist |
+| `INSTALL.md` | Step-by-step build instructions for the receiving Muse |
+| `SEED-FROM-MEMORY.md` | How your Muse turns memory into evidence cards — with consent gates |
+| `space/` | Reference implementation: client UI, core logic, server actions, schema |
+| `space/demo/` | 8 generic demo notes, clearly marked, clearable in one tap |
+| `scripts/` · `tests/` | Local preview, data verification, core + action tests |
+
+<details>
+<summary><b>Detailed feature notes (version history)</b></summary>
 
 ## How to install
 
@@ -66,3 +125,13 @@ Muse-style interface following the [muse-ai-ui](https://github.com/saulships/mus
 ## License and disclaimer
 
 MIT © saulships. Unofficial community project — not affiliated with or endorsed by Meta. "Muse" and "Space" refer to Meta's Muse product; this template contains no Meta brand assets. See `NOTICE.md`.
+
+</details>
+
+## Contributing
+
+Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+MIT © saulships. Unofficial community project — not affiliated with or endorsed by Meta. See [NOTICE.md](NOTICE.md).
